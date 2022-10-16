@@ -58,7 +58,7 @@
                                 :on-preview="handlePreview"
                                 :on-remove="handleRemove"
                                 :on-success="handleUploadCallback">
-                                <img v-if="dataForm.image&&dataForm.image.id" :src="baseUrl+dataForm.image.url" class="w-full h-full" style="object-fit: cover;">
+                                <img v-if="dataForm.image&&dataForm.image.id" :src="dataForm.image.url" class="w-full h-full" style="object-fit: cover;">
                                 <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
                             </el-upload>
                         </el-form-item>
@@ -79,7 +79,7 @@
                                 :on-preview="handlePreview"
                                 :on-remove="handleRemove"
                                 :on-success="handleUploadCallback">
-                                <img v-if="dataForm.video&&dataForm.video.id" :src="baseUrl+dataForm.video.url" class="w-full h-full" style="object-fit: cover;">
+                                <img v-if="dataForm.video&&dataForm.video.id" :src="dataForm.video.url" class="w-full h-full" style="object-fit: cover;">
                                 <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
                             </el-upload>
                         </el-form-item>

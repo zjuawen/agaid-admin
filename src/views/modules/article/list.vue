@@ -7,6 +7,30 @@
             <el-form-item>
                 <categories ref="categories" v-model="queryParams.category" type="1" />
             </el-form-item>
+            <el-form-item>
+                <el-select v-model="queryParams.publish" clearable placeholder="发布状态">
+                    <el-option label="已发布" value="1"></el-option>
+                    <el-option label="未发布" value="2"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="创建时间" class="wl-margin-bottom-xs">
+                <el-date-picker
+                    v-model="queryParams.startTime"
+                    type="datetime"
+                    align="center"
+                    value-format="yyyy-MM-dd HH:mm:ss"
+                    placeholder="开始时间">
+                </el-date-picker>
+            </el-form-item>
+            <el-form-item label="-" class="wl-margin-bottom-xs">
+                <el-date-picker
+                    v-model="queryParams.endTime"
+                    type="datetime"
+                    align="center"
+                    value-format="yyyy-MM-dd HH:mm:ss"
+                    placeholder="结束时间">
+                </el-date-picker>
+            </el-form-item>
             <!-- <el-form-item>
                 <el-select v-model="queryParams.isHome" clearable placeholder="是否首页展示">
                     <el-option label="是" value="1"></el-option>
@@ -82,7 +106,10 @@ export default {
                 size: 10,
                 title: '',
                 category: '',
-                isHome: null
+                isHome: null,
+                publish: null,
+                startTime: '',
+                endTime: ''
             },
             totalPage: 0,
             dataList: [],
@@ -119,6 +146,21 @@ export default {
             }
             if (this.queryParams.isHome != null) {
                 params['is_home'] = this.queryParams.isHome
+            }
+            if (this.queryParams.publish == 1) {
+                params['_publicationState'] = 'live'
+            } else if (this.queryParams.publish == 2) {
+                params['published_at_null'] = true
+            }
+            if (this.queryParams.startTime && this.queryParams.endTime && this.queryParams.startTime >= this.queryParams.endTime) {
+                this.$message.error('开始时间应小于结束时间')
+                return
+            }
+            if (this.queryParams.startTime) {
+                params['created_at_gte'] = this.queryParams.startTime
+            }
+            if (this.queryParams.endTime) {
+                params['created_at_lte'] = this.queryParams.endTime
             }
             this.$http.request('articles_list', params, false, true).then(({data}) => {
                 if (data) {

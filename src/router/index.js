@@ -35,12 +35,14 @@ const mainRoutes = {
     // 提示: 如需要通过iframe嵌套展示内容, 但不通过tab打开, 请自行创建组件使用iframe处理!
     { path: '/home', component: _import('common/home'), name: 'home', meta: { title: '首页', isHome: true } },
     { path: '/theme', component: _import('common/theme'), name: 'theme', meta: { title: '主题' } },
-    { path: '/about', component: _import('modules/about/index'), name: 'about', meta: { title: '关于我们', isTab: true } },
-    { path: '/contact', component: _import('modules/contact/index'), name: 'contact', meta: { title: '联系我们', isTab: true } },
     { path: '/article-add', component: _import('modules/edit/article'), name: 'article-add', meta: { title: '新增文章', isTab: true } },
     { path: '/article-edit', component: _import('modules/edit/article'), name: 'article-edit', meta: { title: '编辑文章', isTab: true } },
     { path: '/carousel-add', component: _import('modules/edit/carousel'), name: 'carousel-add', meta: { title: '新增轮播', isTab: true } },
     { path: '/carousel-edit', component: _import('modules/edit/carousel'), name: 'carousel-edit', meta: { title: '编辑轮播', isTab: true } },
+    { path: '/bulletin-add', component: _import('modules/bulletin/edit'), name: 'bulletin-add', meta: { title: '新增公告', isTab: true } },
+    { path: '/bulletin-edit', component: _import('modules/bulletin/edit'), name: 'bulletin-edit', meta: { title: '编辑公告', isTab: true } },
+    { path: '/professor-add', component: _import('modules/professor/edit'), name: 'professor-add', meta: { title: '新增专家', isTab: true } },
+    { path: '/professor-edit', component: _import('modules/professor/edit'), name: 'professor-edit', meta: { title: '编辑专家', isTab: true } },
   ],
   beforeEnter (to, from, next) {
     let token = Vue.cookie.get('token')
@@ -74,12 +76,15 @@ router.beforeEach((to, from, next) => {
     http.request('sys_menu_me', {}, false, false).then(({data}) => {
       if (data) {
         let menuList = []
+        let btnList = []
         data.forEach(v => {
           if (v.type == 0 || v.type == 1) {
             if (v.parent.constructor === Object) {
               v.parent = v.parent.id || 0
             }
             menuList.push(v)
+          } else if (v.type == 2) {
+            btnList.push(v)
           }
         })
         menuList = menuList.sort(function (a, b) { return a.orderNum - b.orderNum})
@@ -87,7 +92,7 @@ router.beforeEach((to, from, next) => {
         fnAddDynamicMenuRoutes(data)
         router.options.isAddDynamicMenuRoutes = true
         sessionStorage.setItem('menuList', JSON.stringify(menuList || '[]'))
-        sessionStorage.setItem('permissions', JSON.stringify('[]'))
+        sessionStorage.setItem('permissions', fnCurrentPerms(btnList))
         next({ ...to, replace: true })
       } else {
         sessionStorage.setItem('menuList', '[]')
@@ -101,6 +106,25 @@ router.beforeEach((to, from, next) => {
   }
 })
 
+function fnCurrentPerms(menus) {
+  if (menus && menus.length > 0) {
+    let items = menus.map(v => { 
+      return v.perms.split(',', -1) 
+    })
+    if (items && items.length > 0) {
+      let perms = []
+      items.forEach(v => {
+        if (v && v.length > 0) {
+          v.forEach(k => {
+            perms.push(k)
+          })
+        }
+      })
+      return JSON.stringify(perms)
+    }
+  }
+  return JSON.stringify('[]')
+}
 /**
  * 判断当前路由类型, global: 全局路由, main: 主入口路由
  * @param {*} route 当前路由

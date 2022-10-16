@@ -27,6 +27,12 @@ export const base = {
           callback(0)
       })
     },
+    handleSetAttachmentPath(url) {
+      if (url.startsWith('http') || url.startsWith('https')) {
+        return url
+      }
+      return this.baseUrl + url
+    },
     // 时间显示
     handleDateView(tsString) {
       if (!tsString) {

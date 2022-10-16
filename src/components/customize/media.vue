@@ -17,7 +17,7 @@
 				<el-col :span="6" v-for="item in fileList">
 					<div class="sel-img-item">
 						<div class="relative">
-							<img v-if="item.mime.indexOf('image') > -1" class="sel-img-img pointer" :src="baseUrl+item.url" @click="handleSelect(item)" />
+							<img v-if="item.mime.indexOf('image') > -1" class="sel-img-img pointer" :src="item.url" @click="handleSelect(item)" />
 							<div v-else class="sel-img-img relative sel-img-noview pointer" @click="handleSelect(item)">
 								<span class="box-center no-desc">无可用预览</span>
 							</div>
@@ -160,6 +160,9 @@
 	                	data.forEach(v => {
 	                		v.typeCn = (v.mime.split('/')[0] || '').toUpperCase()
 	                		v.extCn = (v.mime.split('/')[1] || '').toUpperCase()
+		                	if (!v.url.startsWith('http') && !v.url.startsWith('https')) {
+						  		v.url = this.baseUrl + v.url
+						  	}
 	                	})
 	                    this.fileList = data
 	                } else {

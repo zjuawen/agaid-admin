@@ -19,7 +19,7 @@
 				<el-col :span="4" v-for="item in dataList">
 					<div class="sel-img-item">
 						<div class="relative">
-							<img v-if="item.mime.indexOf('image') > -1" class="sel-img-img pointer" :src="baseUrl+item.url" @click="handleSelect(item)" />
+							<img v-if="item.mime.indexOf('image') > -1" class="sel-img-img pointer" :src="item.url" @click="handleSelect(item)" />
 							<div v-else-if="item.mime.indexOf('video') > -1" class="sel-img-img relative sel-img-noview pointer">
 								<video style="width: 100%;height: 100%;" :src="baseUrl+item.url" controls="controls">your browser does not support the video tag</video>
 							</div>
@@ -102,6 +102,9 @@ export default {
 					data.forEach(v => {
 					  	v.typeCn = (v.mime.split('/')[0] || '').toUpperCase()
 					  	v.extCn = (v.mime.split('/')[1] || '').toUpperCase()
+					  	if (!v.url.startsWith('http') && !v.url.startsWith('https')) {
+					  		v.url = this.baseUrl + v.url
+					  	}
 					})
 					this.dataList = data
 			  	} else {

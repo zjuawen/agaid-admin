@@ -2,14 +2,29 @@
     <div class="mod-user">
         <el-form :inline="true" :model="queryParams" @keyup.enter.native="getDataList()">
             <el-form-item>
-                <el-input v-model="queryParams.desc" placeholder="描述" clearable></el-input>
+                <el-input v-model="queryParams.name" placeholder="专家姓名" clearable></el-input>
             </el-form-item>
-            <el-form-item>
-                <categories v-model="queryParams.category" :type="actType+''" />
+            <el-form-item label="创建时间" class="wl-margin-bottom-xs">
+                <el-date-picker
+                    v-model="queryParams.startTime"
+                    type="datetime"
+                    align="center"
+                    value-format="yyyy-MM-dd HH:mm:ss"
+                    placeholder="开始时间">
+                </el-date-picker>
+            </el-form-item>
+            <el-form-item label="-" class="wl-margin-bottom-xs">
+                <el-date-picker
+                    v-model="queryParams.endTime"
+                    type="datetime"
+                    align="center"
+                    value-format="yyyy-MM-dd HH:mm:ss"
+                    placeholder="结束时间">
+                </el-date-picker>
             </el-form-item>
             <el-form-item>
                 <el-button @click="getDataList(true)">查询</el-button>
-                <el-button type="primary" @click="$router.push({name: 'carousel-add', query: {type: 2}})">新增</el-button>
+                <el-button type="primary" @click="$router.push({name: 'professor-add'})">新增</el-button>
             </el-form-item>
         </el-form>
         <el-table
@@ -18,25 +33,16 @@
             v-loading="dataListLoading"
             style="width: 100%;">
             <el-table-column label="序号" type="index" width="50" align="center"></el-table-column>
-            <el-table-column header-align="center" align="left" label="轮播图" :show-overflow-tooltip="true">
-                <template slot-scope="scope">
-                    <el-image v-for="item in scope.row.medias" fit="cover" class="wl-margin-right-xs" style="width: 40px; height: 40px" :src="baseUrl+item.media.url" />
-                </template>
-            </el-table-column>
-            <el-table-column prop="desc" header-align="center" align="center" label="描述" :show-overflow-tooltip="true" />
-            <el-table-column prop="status" header-align="center" align="center" label="分类">
-                <template slot-scope="scope">
-                    <el-tag v-if="scope.row.category" size="mini" class="wl-margin-right-xs">{{scope.row.category.name}}</el-tag>
-                </template>
-            </el-table-column>
-            <el-table-column header-align="center" align="center" width="180" label="创建时间">
+            <el-table-column prop="name" header-align="center" align="left" label="专家姓名" :show-overflow-tooltip="true" />
+            <el-table-column prop="description" header-align="center" align="left" label="描述" :show-overflow-tooltip="true" />
+            <el-table-column header-align="center" align="center" width="200" label="创建时间">
                 <template slot-scope="scope">
                     {{handleDateView(scope.row.created_at)}}
                 </template>
             </el-table-column>
-            <el-table-column fixed="right" header-align="center" align="center" width="150" label="操作">
+            <el-table-column fixed="right" header-align="center" align="center" width="160" label="操作">
                 <template slot-scope="scope">
-                    <el-button type="text" size="small" @click="$router.push({name: 'carousel-edit', query: {id: scope.row.id}})">修改</el-button>
+                    <el-button type="text" size="small" @click="$router.push({name: 'professor-edit', query: {id: scope.row.id}})">修改</el-button>
                     <el-button type="text" size="small" class="color-danger" @click="deleteHandle(scope.row)">删除</el-button>
                 </template>
             </el-table-column>
@@ -59,12 +65,13 @@ export default {
     mixins: [ base ],
     data () {
         return {
-            actType: 2,
+            firstLoad: true,
             queryParams: {
                 page: 1,
                 size: 10,
-                title: '',
-                category: ''
+                name: '',
+                startTime: '',
+                endTime: ''
             },
             totalPage: 0,
             dataList: [],
@@ -75,6 +82,11 @@ export default {
     },
     components: {
     },
+    created () {
+        this.$nextTick(() => {
+            this.firstLoad = false
+        })
+    },
     activated () {
         this.getDataList()
     },
@@ -84,14 +96,21 @@ export default {
             if (isReload) {
                 this.pageIndex = 1
             }
-            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, type: this.actType}
-            if (this.queryParams.desc) {
-                params['desc_contains'] = this.queryParams.desc
+            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, _sort: 'id:DESC' }
+            if (this.queryParams.name) {
+                params['name_contains'] = this.queryParams.name
             }
-            if (this.queryParams.category) {
-                params['category'] = this.queryParams.category
+            if (this.queryParams.startTime && this.queryParams.endTime && this.queryParams.startTime >= this.queryParams.endTime) {
+                this.$message.error('开始时间应小于结束时间')
+                return
             }
-            this.$http.request('carousels_list', params, false, true).then(({data}) => {
+            if (this.queryParams.startTime) {
+                params['created_at_gte'] = this.queryParams.startTime
+            }
+            if (this.queryParams.endTime) {
+                params['created_at_lte'] = this.queryParams.endTime
+            }
+            this.$http.request('professors_list', params, false, true).then(({data}) => {
                 if (data) {
                     this.dataList = data
                 } else {
@@ -99,7 +118,7 @@ export default {
                 }
                 this.dataListLoading = false
             })
-            this.handleFetchCount('carousels_count', params, (count) => {
+            this.handleFetchCount('professors_count', params, (count) => {
                 this.totalPage = count
             })
         },
@@ -113,14 +132,18 @@ export default {
             this.queryParams.page = val
             this.getDataList()
         },
+        // 多选
+        selectionChangeHandle (val) {
+            this.dataListSelections = val
+        },
         // 删除
         deleteHandle (row) {
-            this.$confirm(`确定要删除该文章吗?`, '提示', {
+            this.$confirm(`确定要删除该专家信息吗?`, '提示', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
             }).then(() => {
-                this.$http.request(['articles_delete', row.id], {}, false, true).then(({data}) => {
+                this.$http.request(['professors_delete', row.id], {}, false, true).then(({data}) => {
                     if (data && data.id) {
                         this.$message.success('删除成功')
                         this.getDataList(true)

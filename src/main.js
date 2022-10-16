@@ -9,7 +9,6 @@ import cloneDeep from 'lodash/cloneDeep'
 import '@/element-ui'                         // api: https://github.com/ElemeFE/element
 import '@/icons'                              // api: http://www.iconfont.cn/
 import '@/element-ui-theme'
-import '@/icons' // icon
 import '@/assets/scss/index.scss'
 
 Vue.use(customize)

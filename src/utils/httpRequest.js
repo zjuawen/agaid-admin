@@ -48,18 +48,34 @@ const urlConfig = {
   articles_publish:         ['', '/articles/publish/${0}', methods.POST],
   articles_unpublish:       ['', '/articles/unpublish/${0}', methods.POST],
 
-  carousels_list:            ['', '/carousels', methods.GET],
-  carousels_count:           ['', '/carousels/count', methods.GET],
-  carousels_info:            ['', '/carousels/${0}', methods.GET],
-  carousels_save:            ['', '/carousels', methods.POST],
-  carousels_update:          ['', '/carousels/${0}', methods.PUT],
-  carousels_delete:          ['', '/carousels/${0}', methods.DELETE],
+  bulletins_list:           ['', '/bulletins', methods.GET],
+  bulletins_count:          ['', '/bulletins/count', methods.GET],
+  bulletins_info:           ['', '/bulletins/${0}', methods.GET],
+  bulletins_save:           ['', '/bulletins', methods.POST],
+  bulletins_update:         ['', '/bulletins/${0}', methods.PUT],
+  bulletins_delete:         ['', '/bulletins/${0}', methods.DELETE],
+  bulletins_publish:        ['', '/bulletins/publish/${0}', methods.POST],
+  bulletins_unpublish:      ['', '/bulletins/unpublish/${0}', methods.POST],
+
+  carousels_list:           ['', '/carousels', methods.GET],
+  carousels_count:          ['', '/carousels/count', methods.GET],
+  carousels_info:           ['', '/carousels/${0}', methods.GET],
+  carousels_save:           ['', '/carousels', methods.POST],
+  carousels_update:         ['', '/carousels/${0}', methods.PUT],
+  carousels_delete:         ['', '/carousels/${0}', methods.DELETE],
 
   category_list:            ['', '/categories', methods.GET],
   category_info:            ['', '/categories/${0}', methods.GET],
   category_save:            ['', '/categories', methods.POST],
   category_update:          ['', '/categories/${0}', methods.PUT],
   category_delete:          ['', '/categories/${0}', methods.DELETE],
+
+  professors_list:          ['', '/professors', methods.GET],
+  professors_count:         ['', '/professors/count', methods.GET],
+  professors_info:          ['', '/professors/${0}', methods.GET],
+  professors_save:          ['', '/professors', methods.POST],
+  professors_update:        ['', '/professors/${0}', methods.PUT],
+  professors_delete:        ['', '/professors/${0}', methods.DELETE],
 
   site_config:              ['', '/config', methods.GET],
   site_config_save:         ['', '/config', methods.PUT],
@@ -82,6 +98,13 @@ const urlConfig = {
   sys_users_save:           ['', '/sys-user/create', methods.POST],
   sys_users_update:         ['', '/users/${0}', methods.PUT],
   sys_users_delete:         ['', '/users/${0}', methods.DELETE],
+
+  tags_list:                ['', '/tags', methods.GET],
+  tags_count:               ['', '/tags/count', methods.GET],
+  tags_info:                ['', '/tags/${0}', methods.GET],
+  tags_save:                ['', '/tags', methods.POST],
+  tags_update:              ['', '/tags/${0}', methods.PUT],
+  tags_delete:              ['', '/tags/${0}', methods.DELETE],
 
 }
 
