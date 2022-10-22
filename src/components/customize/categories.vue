@@ -4,6 +4,7 @@
             ref="categoriesPopover"
             placement="bottom-start"
             v-model="isShow"
+            z-index="2001"
             trigger="click">
             <el-tree
                 style="height: 40vh;"
@@ -82,7 +83,7 @@ export default {
         this.fetchCategoriesList()
     },
     methods: {
-        // 获取机构列表
+        // 获取分类列表
         fetchCategoriesList() {
             if (!this.type) {
                 this.categoryList = []
@@ -100,7 +101,6 @@ export default {
                 } else {
                     this.categoryList = []
                     this.categoryTree = []
-                    this.$message.error(data.msg)
                 }
             }).finally(() => {
                 this.$set(this, 'treeLoading', false)

@@ -7,18 +7,24 @@
                         <div slot="header" class="clearfix">
                             <span class="text-bold">专家信息</span>
                         </div>
-                        <el-form-item label="姓名" prop="name">
+                        <el-form-item label="专家姓名" prop="name">
                             <el-input v-model="dataForm.name" placeholder="专家姓名"></el-input>
                         </el-form-item>
-                        <el-form-item label="描述" prop="description">
-                            <el-input v-model="dataForm.description" type="textarea" :rows="6" placeholder="描述"></el-input>
+                        <el-form-item label="联系电话" prop="phone">
+                            <el-input v-model="dataForm.phone" placeholder="联系电话"></el-input>
+                        </el-form-item>
+                        <el-form-item label="服务区域" prop="area">
+                            <el-input v-model="dataForm.area" placeholder="服务区域"></el-input>
+                        </el-form-item>
+                        <el-form-item label="专家介绍" prop="description">
+                            <el-input v-model="dataForm.description" type="textarea" :rows="6" placeholder="专家介绍"></el-input>
                         </el-form-item>
                         <el-form-item label="排序" prop="sort">
                             <el-input v-model="dataForm.sort" placeholder="排序，从小到大，默认100"></el-input>
                         </el-form-item>
-                        <el-form-item label="简介" prop="content">
+                        <!-- <el-form-item label="简介" prop="content">
                             <tinymce v-model="dataForm.content"></tinymce>
-                        </el-form-item>
+                        </el-form-item> -->
                     </el-card>
                 </el-col>
                 <el-col :span="8">
@@ -29,23 +35,26 @@
                     </el-card>
                     <el-card class="wl-margin-bottom-sm" :body-style="{padding: '10px'}">
                         <div slot="header" class="flex flex-ai-center">
-                            <span class="flex-main">封面图</span>
+                            <span class="flex-main">专家头像</span>
                             <el-button class="pull-right wl-padding-0" type="text" @click="handleShowMedia('image', 'image')">媒体库</el-button>
                         </div>
                         <el-form-item prop="image" class="wl-margin-bottom-0">
-                            <el-upload
-                                class="uploader flow-hide"
-                                name="files"
-                                accept="image/*"
-                                :action="uploadAction"
-                                :headers="uploadHeader"
-                                :show-file-list="false"
-                                :on-preview="handlePreview"
-                                :on-remove="handleRemove"
-                                :on-success="handleUploadCallback">
-                                <img v-if="dataForm.image&&dataForm.image.id" :src="dataForm.image.url" class="w-full h-full" style="object-fit: cover;">
-                                <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
-                            </el-upload>
+                            <div class="flex flex-ai-center flex-jc-center">
+                                <el-upload
+                                    class="inline relative flow-hide"
+                                    name="files"
+                                    accept="image/*"
+                                    list-type="picture-card"
+                                    :action="uploadAction"
+                                    :headers="uploadHeader"
+                                    :show-file-list="false"
+                                    :on-preview="handlePreview"
+                                    :on-remove="handleRemove"
+                                    :on-success="handleUploadCallback">
+                                    <img v-if="dataForm.image&&dataForm.image.id" :src="dataForm.image.url" class="w-full h-full" style="object-fit: cover;">
+                                    <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
+                                </el-upload>
+                            </div>
                         </el-form-item>
                     </el-card>
                     <el-card label="信息" class="wl-margin-bottom-sm">
@@ -56,10 +65,10 @@
                             <div class="flex-main">最近更新</div>
                             <div>{{handleDateView(dataForm.updated_at)||'-'}}</div>
                         </div>
-                        <div class="flex flex-ai-center">
+                        <!-- <div class="flex flex-ai-center">
                             <div class="flex-main">作者</div>
                             <div>{{dataForm.author.username||'-'}}</div>
-                        </div>
+                        </div> -->
                     </el-card>
                 </el-col>
                 

@@ -117,3 +117,14 @@
 .el-form.label-bold {
 	.el-form-item__label { font-weight: bold;}
 }
+
+.video-file-box {
+	background-color: rgb(81, 87, 100);
+	border-radius: 6px;
+}
+
+.el-upload-list--picture-card {
+	.el-upload-list__item {
+		border: none;
+	}
+}

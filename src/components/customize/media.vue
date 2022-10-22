@@ -1,6 +1,6 @@
 <!-- 媒体库 -->
 <template>
-	<el-dialog :title="'媒体库（'+(type=='single'?'单选':'多选')+'）'" id="mediaSelector" class="files-dialog" :visible.sync="isShow" width="60%">
+	<el-dialog :title="'媒体库（'+(type=='single'?'单选':'多选')+'）'" id="mediaSelector" class="files-dialog" :z-index="zIndex" :visible.sync="isShow" width="60%">
 		<div slot="title" class="flex flex-ai-center">
 			<span class="el-dialog__title">{{'媒体库（'+(type=='single'?'单选':'多选')+'）'}}</span>
 			<el-select v-if="!accept" v-model="queryParams.type" class="w-100" size="mini" clearable placeholder="媒体类型" @change="handleFetchImage(true)">
@@ -14,23 +14,24 @@
 		</div>
 		<el-checkbox-group v-model="checkList" v-loading="fileLoading">
 			<el-row :gutter="20">
-				<el-col :span="6" v-for="item in fileList">
+				<el-col :span="6" v-for="file in fileList">
 					<div class="sel-img-item">
 						<div class="relative">
-							<img v-if="item.mime.indexOf('image') > -1" class="sel-img-img pointer" :src="item.url" @click="handleSelect(item)" />
-							<div v-else class="sel-img-img relative sel-img-noview pointer" @click="handleSelect(item)">
+							<img v-if="file.mime.indexOf('image') > -1" class="sel-img-img pointer" :src="file.url" @click="handleSelect(file)" />
+							<video v-else-if="file.mime.indexOf('video') > -1" class="sel-img-img pointer" :src="file.url" @click="handleSelect(file)" />
+							<div v-else class="sel-img-img relative sel-img-noview pointer" @click="handleSelect(file)">
 								<span class="box-center no-desc">无可用预览</span>
 							</div>
-							<el-checkbox class="sel-img-check" :label="item.id" :value="item.id" @change="handleSetChecked(item, $event)"></el-checkbox>
+							<el-checkbox class="sel-img-check" :label="file.id" :value="file.id" @change="handleSetChecked(file, $event)"></el-checkbox>
 						</div>
 						<div style="height: 45px;overflow: hidden;">
 							<div class="flex flexx-ai-center">
-								<span class="flex-main sel-img-title text-ellipsis">{{item.name}}</span><span class="sel-img-tag">{{item.typeCn}}</span>
+								<span class="flex-main sel-img-title text-ellipsis">{{file.name}}</span><span class="sel-img-tag">{{file.typeCn}}</span>
 							</div>
 							<div class="sel-img-desc text-ellipsis">
-								{{item.extCn}} — 
-								<span v-if="item.width||item.height">{{item.width||''}}×{{item.height||''}} — </span>
-								{{item.size}}KB
+								{{file.extCn}} — 
+								<span v-if="file.width||file.height">{{file.width||''}}×{{file.height||''}} — </span>
+								{{file.size}}KB
 							</div>
 						</div>
 					</div>
@@ -73,6 +74,10 @@
 	        accept: {
 	        	type: String,
 	        	default: ''
+	        },
+	        zIndex: {
+	        	type: Number,
+	        	default: 6001
 	        }
 		},
 		data() {

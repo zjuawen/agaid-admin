@@ -32,9 +32,23 @@
             border
             v-loading="dataListLoading"
             style="width: 100%;">
-            <el-table-column label="序号" type="index" width="50" align="center"></el-table-column>
-            <el-table-column prop="name" header-align="center" align="left" label="专家姓名" :show-overflow-tooltip="true" />
-            <el-table-column prop="description" header-align="center" align="left" label="描述" :show-overflow-tooltip="true" />
+            <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
+            <el-table-column prop="name" align="center" label="专家姓名" width="140" :show-overflow-tooltip="true" />
+            <el-table-column prop="description" align="center" label="专家介绍" :show-overflow-tooltip="true" />
+            <el-table-column prop="image" align="center" width="140" label="专家头像">
+                <template slot-scope="scope">
+                    <el-image 
+                        v-if="scope.row.image&&scope.row.image.id"
+                        class="box-round"
+                        style="width: 50px; height: 50px"
+                        fit="cover"
+                        :src="scope.row.image.url" 
+                        :preview-src-list="[scope.row.image.url]" />
+                    <span v-else>无</span>
+                </template>
+            </el-table-column>
+            <el-table-column prop="phone" align="center" width="140" label="联系电话" />
+            <el-table-column prop="area" align="center" label="服务区域" />
             <el-table-column header-align="center" align="center" width="200" label="创建时间">
                 <template slot-scope="scope">
                     {{handleDateView(scope.row.created_at)}}
@@ -94,7 +108,7 @@ export default {
         // 获取数据列表
         getDataList (isReload) {
             if (isReload) {
-                this.pageIndex = 1
+                this.queryParams.page = 1
             }
             let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, _sort: 'id:DESC' }
             if (this.queryParams.name) {

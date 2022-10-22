@@ -5,11 +5,11 @@
                 <el-input v-model="queryParams.desc" placeholder="描述" clearable></el-input>
             </el-form-item>
             <el-form-item>
-                <categories v-model="queryParams.category" type="1" />
+                <selectStatus v-model="queryParams.type" keyName="carousel_type" placeholder="类型" />
             </el-form-item>
             <el-form-item>
                 <el-button @click="getDataList(true)">查询</el-button>
-                <el-button type="primary" @click="$router.push({name: 'carousel-add', query: {type: 1}})">新增</el-button>
+                <el-button type="primary" @click="$router.push({name: 'carousel-add'})">新增</el-button>
             </el-form-item>
         </el-form>
         <el-table
@@ -20,13 +20,13 @@
             <el-table-column label="序号" type="index" width="50" align="center"></el-table-column>
             <el-table-column header-align="center" align="left" label="轮播图" :show-overflow-tooltip="true">
                 <template slot-scope="scope">
-                    <el-image v-for="item in scope.row.medias" fit="cover" class="wl-margin-right-xs" style="width: 40px; height: 40px" :src="baseUrl+item.media.url" />
+                    <el-image v-for="item in scope.row.medias" fit="cover" class="wl-margin-right-xs" style="width: 40px; height: 40px" :src="item.media.url" :preview-src-list="[item.media.url]" />
                 </template>
             </el-table-column>
             <el-table-column prop="desc" header-align="center" align="center" label="描述" :show-overflow-tooltip="true" />
-            <el-table-column prop="status" header-align="center" align="center" label="分类">
+            <el-table-column prop="status" header-align="center" align="center" label="类型">
                 <template slot-scope="scope">
-                    <el-tag v-if="scope.row.category" size="mini" class="wl-margin-right-xs">{{scope.row.category.name}}</el-tag>
+                    <el-tag size="mini" class="wl-margin-right-xs">{{transDict('carousel_type', scope.row.type)}}</el-tag>
                 </template>
             </el-table-column>
             <el-table-column header-align="center" align="center" width="180" label="创建时间">
@@ -59,11 +59,12 @@ export default {
     mixins: [ base ],
     data () {
         return {
+            typeDict: [],
             queryParams: {
                 page: 1,
                 size: 10,
                 title: '',
-                category: ''
+                type: ''
             },
             totalPage: 0,
             dataList: [],
@@ -75,20 +76,23 @@ export default {
     components: {
     },
     activated () {
+        this.getDataDict(['carousel_type'], () => {
+            this.$set(this, 'typeDict', this.getDictByClassName('carousel_type'))
+        })
         this.getDataList()
     },
     methods: {
         // 获取数据列表
         getDataList (isReload) {
             if (isReload) {
-                this.pageIndex = 1
+                this.queryParams.page = 1
             }
-            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, type: 1}
+            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size }
             if (this.queryParams.desc) {
                 params['desc_contains'] = this.queryParams.desc
             }
-            if (this.queryParams.category) {
-                params['category'] = this.queryParams.category
+            if (this.queryParams.type) {
+                params['type'] = this.queryParams.type
             }
             this.$http.request('carousels_list', params, false, true).then(({data}) => {
                 if (data) {

@@ -23,7 +23,7 @@ const urlConfig = {
   ueditor_upload:           ['', '/ueditor', methods.POST],
 
   dict_list:                ['', '/dicts', methods.GET],
-  dicts_count:              ['', '/dicts/count', methods.GET],
+  dict_count:               ['', '/dicts/count', methods.GET],
   dict_info:                ['', '/dicts/${0}', methods.GET],
   dict_save:                ['', '/dicts', methods.POST],
   dict_delete:              ['', '/dicts/${0}', methods.DELETE],
@@ -48,6 +48,15 @@ const urlConfig = {
   articles_publish:         ['', '/articles/publish/${0}', methods.POST],
   articles_unpublish:       ['', '/articles/unpublish/${0}', methods.POST],
 
+  atnews_list:              ['', '/atnews', methods.GET],
+  atnews_count:             ['', '/atnews/count', methods.GET],
+  atnews_info:              ['', '/atnews/${0}', methods.GET],
+  atnews_save:              ['', '/atnews', methods.POST],
+  atnews_update:            ['', '/atnews/${0}', methods.PUT],
+  atnews_delete:            ['', '/atnews/${0}', methods.DELETE],
+  atnews_publish:           ['', '/atnews/publish/${0}', methods.POST],
+  atnews_unpublish:         ['', '/atnews/unpublish/${0}', methods.POST],
+
   bulletins_list:           ['', '/bulletins', methods.GET],
   bulletins_count:          ['', '/bulletins/count', methods.GET],
   bulletins_info:           ['', '/bulletins/${0}', methods.GET],
@@ -69,6 +78,20 @@ const urlConfig = {
   category_save:            ['', '/categories', methods.POST],
   category_update:          ['', '/categories/${0}', methods.PUT],
   category_delete:          ['', '/categories/${0}', methods.DELETE],
+
+  customers_list:           ['', '/customers', methods.GET],
+  customers_count:          ['', '/customers/count', methods.GET],
+  customers_info:           ['', '/customers/${0}', methods.GET],
+  customers_save:           ['', '/customers', methods.POST],
+  customers_update:         ['', '/customers/${0}', methods.PUT],
+  customers_delete:         ['', '/customers/${0}', methods.DELETE],
+  
+  consults_list:            ['', '/consults', methods.GET],
+  consults_count:           ['', '/consults/count', methods.GET],
+  consults_info:            ['', '/consults/${0}', methods.GET],
+  consults_save:            ['', '/consults', methods.POST],
+  consults_update:          ['', '/consults/${0}', methods.PUT],
+  consults_delete:          ['', '/consults/${0}', methods.DELETE],
 
   professors_list:          ['', '/professors', methods.GET],
   professors_count:         ['', '/professors/count', methods.GET],

@@ -107,7 +107,7 @@ export default {
         // 获取数据列表
         getDataList (isReload) {
             if (isReload) {
-                this.pageIndex = 1
+                this.queryParams.page = 1
             }
             let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, _publicationState: 'preview', _sort: 'id:DESC' }
             if (this.queryParams.title) {

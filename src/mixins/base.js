@@ -9,6 +9,12 @@ export const base = {
       uploadHeader: {
         'Authorization': 'Bearer ' + this.$cookie.get('token')
       },
+      dictKey: 'dict_',
+      dictData: {},
+      authStatusCls: ['info', 'success', 'danger'],
+      showMedia: false,
+      mediaKey: '',
+      mediaAccept: '',
     }
   },
   computed: {
@@ -19,13 +25,13 @@ export const base = {
   },
   methods: {
     handleFetchCount(key, params, callback) {
-      delete params['_start']
-      delete params['_limit']
-      this.$http.request(key, params, false, true).then(({data}) => {
+        delete params['_start']
+        delete params['_limit']
+        this.$http.request(key, params, false, true).then(({data}) => {
           callback((+data||0))
-      }).catch(() => {
+        }).catch(() => {
           callback(0)
-      })
+        })
     },
     handleSetAttachmentPath(url) {
       if (url.startsWith('http') || url.startsWith('https')) {
@@ -33,12 +39,91 @@ export const base = {
       }
       return this.baseUrl + url
     },
+    handleShowMedia(key, accept) {
+        this.mediaKey = key
+        this.mediaAccept = accept || ''
+        this.showMedia = true
+    },
+    // 媒体库选择
+    handleMediaCallback(file) {
+        if (this.mediaKey) {
+            this.$set(this.dataForm, this.mediaKey, file)
+        }
+    },
+    // 获取字典
+    getDataDict (val, callback) {
+        if (!val) {
+            this.$message.error('缺少key')
+            return
+        }
+        let isarray = val.constructor === Array
+        let key = isarray ? val : [val]
+
+        this.$http.request('dict_list', { type_in: key }, false).then(({data}) => {
+            console.log(data)
+            if (data) {
+                this.dictData = this.dictClassify(data, key)
+                callback && callback()
+            } else {
+                this.$message.error('获取字典失败')
+            }
+        })
+    },
+    // 字典分组
+    dictClassify (data, key) {
+        let obj = {}, dictKey = this.dictKey
+        for (var i = 0; i <= key.length - 1; i++) {
+            obj[dictKey + key[i]] = {name: '', list: []}
+        }
+        if (data && data.length > 0) {
+            for (let i = 0; i <= data.length - 1; i++) {
+                let item = data[i]
+                if (obj.hasOwnProperty(dictKey + item.type)) {
+                    obj[dictKey + item.type].name = item.type
+                    obj[dictKey + item.type].list.push(item)
+                }
+            }
+        }
+        return obj
+    },
+    // 获取字典by className
+    getDictByClassName (className) {
+        let items = []
+        let key = this.dictKey + className
+        if (this.dictData.hasOwnProperty(key)) {
+            items = this.dictData[key].list
+        }
+        return items
+    },
+    // 字典翻译
+    transDict (className, itemValue) {
+        let cn = ''
+        let key = this.dictKey + className
+        if (this.dictData.hasOwnProperty(key)) {
+            let itemList = this.dictData[key].list
+            for (let i = 0; i <= itemList.length - 1; i++) {
+                if (itemList[i].code == itemValue) {
+                    cn = itemList[i].value
+                    break
+                }
+            }
+        }
+        return cn
+    },
+    // 字典列表转对象使用
+    handleTranslateDictToObj(item) {
+        let dictItems = {}
+        item.forEach(val => {
+            dictItems[val.type + '_' + val.code] = val.value
+        })
+        return dictItems
+    },
     // 时间显示
     handleDateView(tsString) {
       if (!tsString) {
         return ''
       }
-      return new Date(tsString).toLocaleString("cn", {hour12: false});
+      return this.handleFormatDate(new Date(tsString).toLocaleString("cn", {hour12: false}), 'full');
     },
     // 日期格式化 yyyy-MM-dd
     handleFormatDate(d, type) {

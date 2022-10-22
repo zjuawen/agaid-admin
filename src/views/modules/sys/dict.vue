@@ -123,7 +123,7 @@ export default {
             if (isReload) {
                 this.pageIndex = 1
             }
-            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, type: 1, _publicationState: 'preview', _sort: 'id:DESC' }
+            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, _sort: 'id:DESC' }
             if (this.queryParams.title) {
                 params['title_contains'] = this.queryParams.title
             }
@@ -138,7 +138,7 @@ export default {
                 }
                 this.dataListLoading = false
             })
-            this.handleFetchCount('articles_count', params, (count) => {
+            this.handleFetchCount('dict_count', params, (count) => {
                 this.totalPage = count
             })
         },

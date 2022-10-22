@@ -5,10 +5,10 @@
                 <el-col :span="8">
                     <el-card class="wl-margin-bottom-sm">
                         <div slot="header" class="clearfix">
-                            <span class="text-bold">{{actTypeCN[actType]}}</span>
+                            <span class="text-bold">轮播信息</span>
                         </div>
-                        <el-form-item label="分类" prop="category">
-                            <categories v-if="actType" v-model="dataForm.category" :type="actType+''" />
+                        <el-form-item label="类型" prop="type">
+                            <selectStatus v-model="dataForm.type" class="w-full" keyName="carousel_type" />
                         </el-form-item>
                         <el-form-item label="描述">
                             <el-input v-model="dataForm.desc" type="textarea" :rows="6" placeholder="描述"></el-input>
@@ -44,6 +44,7 @@
                                     v-model="item.article"
                                     filterable
                                     remote
+                                    clearable
                                     reserve-keyword
                                     placeholder="输入关键字搜索并选择已发布的文章"
                                     :remote-method="handleFetchArticle"
@@ -81,9 +82,10 @@
                                     :show-file-list="false"
                                     :on-preview="handlePreview"
                                     :on-success="handleUploadCallback">
-                                    <img v-if="item.media&&item.media.id" :src="baseUrl+item.media.url" class="w-full" style="object-fit: contain;height: 198px;" :data-idx="index" @click="handleSetCached">
+                                    <img v-if="item.media&&item.media.id" :src="item.media.url" class="w-full" style="object-fit: contain;height: 198px;" :data-idx="index" @click="handleSetCached">
                                     <i v-else class="el-icon-plus text-50 color-gray box-center" :data-idx="index" @click="handleSetCached"></i>
                                 </el-upload>
+                                <el-button class="wl-padding-0" type="text" @click="handleShowMedia(index, 'image')">媒体库</el-button>
                             </el-form-item>
                         </el-col>
                         <el-col :span="12"></el-col>
@@ -91,14 +93,11 @@
                     <div class="text-center wl-margin-top-lg">
                         <i class="el-icon-circle-plus-outline text-30 color-gray pointer" @click="handleAddItem"></i>
                     </div>
-
                 </el-col>
-
-                
             </el-form>
         </el-row>
-
-            
+        
+        <media :visible.sync="showMedia" :accept.sync="mediaAccept" @select="handleMediaCallback"></media>
         <el-image ref="previewEl" style="z-index: 101;width: 100%; height: 100%;display: none;" :src="dataForm.imagePath"></el-image>
     </div>
 </template>
@@ -112,16 +111,19 @@ export default {
     components: {  },
     data () {
         return {
-            actType: null,
-            actTypeCN: ['', '文章轮播', ''],
+            typeDict: [],
+            typeUri: {
+                'type_1': 'atnews_list',
+                'type_2': 'professors_list',
+                'type_3': 'articles_list'
+            },
             articleLoading: false,
             articleList: [],
             cachedIndex: null,
             dataForm: {
                 id: 0,
-                type: null,
+                type: '1',
                 desc: '',
-                category: null,
                 medias: [{
                     title: '',
                     url: '',
@@ -132,7 +134,7 @@ export default {
                 }]
             },
             dataRule: {
-                category: [
+                type: [
                     { required: true, message: '分类不能为空', trigger: 'change' }
                 ],
                 medias: [
@@ -141,14 +143,19 @@ export default {
             }
         }
     },
+    computed: {
+        userId: {
+            get () { return this.$store.state.user.id }
+        }
+    },
     created () {
+        this.getDataDict(['carousel_type'], () => {
+            this.$set(this, 'typeDict', this.getDictByClassName('carousel_type'))
+        })
     },
     activated () {
         if (this.$route.query.id) {
             this.handleInit(this.$route.query.id)
-        } else {
-            this.actType = this.$route.query.type || null
-            this.dataForm.type = this.$route.query.type || null
         }
     },
     mounted () {
@@ -160,9 +167,6 @@ export default {
             if (id) {
                 this.$http.request(['carousels_info', id], {}, false, true).then(({data}) => {
                     if (data) {
-                        if (data.category) {
-                            data.category = data.category.id + ''
-                        }
                         if (data.medias && data.medias.length > 0) {
                             data.medias.forEach(v => {
                                 if (v.article && v.article.id) {
@@ -171,7 +175,6 @@ export default {
                                 }
                             })
                         }
-                        this.actType = data.type
                         this.dataForm = data
                     }
                 })
@@ -183,12 +186,17 @@ export default {
         },
         // 获取文章
         handleFetchArticle(keyword) {
+            if (!this.dataForm.type) {
+                this.$message.error('请选择轮播类型')
+                return
+            }
             this.articleLoading = true
-            let params = { _start: 0, _limit: 20, type: this.actType }
+            let uri = this.typeUri['type_'+this.dataForm.type]
+            let params = { _start: 0, _limit: 20 }
             if (keyword) {
                 params['title_contains'] = keyword
             }
-            this.$http.request('articles_list', params, false, true).then(({data}) => {
+            this.$http.request(uri, params, false, true).then(({data}) => {
                 if (data) {
                     console.log('article', data)
                     this.articleList = data
@@ -204,14 +212,21 @@ export default {
             if (article && article.image) {
                 this.$set(this.dataForm.medias[this.cachedIndex], 'media', article.image)
             }
-            console.log('handleChangeArticle', e)
         },
         handleSetCached(e) {
             this.cachedIndex = e.currentTarget.dataset.idx
         },
+        handleShowMedia(key, accept) {
+            this.mediaKey = key
+            this.mediaAccept = accept || ''
+            this.showMedia = true
+        },
+        // 媒体库选择
+        handleMediaCallback(file) {
+            this.$set(this.dataForm.medias[this.mediaKey], 'media', file)
+        },
         // 上传完成回调
         handleUploadCallback(res, file, fileList) {
-            console.log(res, file, fileList)
             if (res && res.length > 0) {
                 let file = res[0]
                 this.$set(this.dataForm.medias[this.cachedIndex], 'media', file)
@@ -260,7 +275,7 @@ export default {
                         })
                     } else {
                         delete submitData['id']
-                        delete submitData['author']
+                        submitData['author'] = this.userId
                         submitData.medias.forEach(v => {
                             v.sort = (+v.sort||0)
                             if (!v.article || v.article.id) {

@@ -4,13 +4,13 @@
             <el-col :span="6">
                 <el-card shadow="never">
                     <el-form ref="dataForm" :model="dataForm" :rules="dataRule">
-                        <el-form-item label="分类名" prop="name" class="is-required">
+                        <el-form-item label="品种名称" prop="name" class="is-required">
                             <el-input v-model="dataForm.name" placeholder="分类名"></el-input>
                         </el-form-item>
-                        <el-form-item label="分类标识" prop="slug" class="is-required">
+                        <el-form-item label="品种标识" prop="slug" class="is-required">
                             <el-input v-model="dataForm.slug" placeholder="分类标识"></el-input>
                         </el-form-item>
-                        <el-form-item label="父分类" prop="parent">
+                        <el-form-item label="父品种" prop="parent">
                             <categories ref="categories" v-model="dataForm.parent" type="1" />
                         </el-form-item>
                         <el-form-item label="排序" prop="sort">
@@ -68,11 +68,13 @@ export default {
     data () {
         return {
             showTree: false,
+            showMedia: false,
             dataTree: [],
             dataList: [],
             dataListLoading: false,
             dataForm: {
-                type: 1
+                type: 1,
+                thumb: {}
             },
             dataRule: {}
         }
@@ -102,6 +104,32 @@ export default {
         },
         handleReset() {
             this.dataForm = { type: 1 }
+        },
+        handleShowMedia(key, accept) {
+            this.mediaKey = key
+            this.mediaAccept = accept || ''
+            this.showMedia = true
+        },
+        // 媒体库选择
+        handleMediaCallback(file) {
+            if (this.mediaKey) {
+                this.$set(this.dataForm, this.mediaKey, file)
+            }
+        },
+        // 上传完成回调
+        handleUploadCallback(res, file, fileList) {
+            if (res && res.length > 0) {
+                let file = res[0]
+                this.$set(this.dataForm, 'image', file)
+            }
+        },
+        // 图片预览
+        handlePreview() {
+            this.$refs.previewEl.$el.firstChild.click()
+        },
+        // 删除图片
+        handleRemove(file, fileList) {
+            this.$set(this.dataForm, 'image', {})
         },
         // 新增 / 修改
         addOrUpdateHandle (row) {

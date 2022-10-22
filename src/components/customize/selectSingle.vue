@@ -3,8 +3,8 @@
         <div class="wl-padding-horizontal-xs">
             <el-form ref="searchViewer"  :inline="true" size="small" @submit.native.prevent>
                 <el-form-item v-for="item in config.queryConfig">
-                    <SelectOrgan v-if="item.type=='organ'" type="name" v-model="query[item.key]" placeholder="部门"></SelectOrgan>
-                    <el-input v-else v-model="query[item.key]" :placeholder="item.title" clearable @keyup.enter.native="fetchList(true)"></el-input>
+                    <SelectOrgan v-if="item.type=='organ'" type="name" v-model="queryParams[item.key]" placeholder="部门"></SelectOrgan>
+                    <el-input v-else v-model="queryParams[item.key]" :placeholder="item.title" clearable @keyup.enter.native="fetchList(true)"></el-input>
                 </el-form-item>
                 <el-form-item v-if="config.queryConfig && config.queryConfig.length>0">
                     <el-button type="primary" @click="fetchList(true)">查询</el-button>
@@ -15,8 +15,22 @@
                     :height="tableHeight"
                     class="wl-full"
                     border
-                    :data="itemList">
-                    <el-table-column v-for="col in config.tableColumn" :prop="col.prop" :label="col.label" :align="col.align||'center'" :width="col.width" />
+                    :data="dataList">
+                    <el-table-column v-for="col in config.tableColumn" :prop="col.prop" :label="col.label" :align="col.align||'center'" :width="col.width" :show-overflow-tooltip="col.tooltip||false">
+                        <template slot-scope="scope">
+                            <template v-if="col.type=='image'">
+                                <el-image 
+                                    v-if="scope.row[col.prop]&&scope.row[col.prop].id"
+                                    class="box-round"
+                                    style="width: 40px; height: 40px"
+                                    fit="cover"
+                                    :src="scope.row[col.prop].url" 
+                                    :preview-src-list="[scope.row[col.prop].url]" />
+                                <span v-else>无</span>
+                            </template>
+                            <span v-else>{{scope.row[col.prop]}}</span>
+                        </template>
+                    </el-table-column>
                     <el-table-column label="操作" align="center" width="80">
                         <template slot-scope="scope">
                             <el-button type="text" size="mini" @click="handleSelected(scope.row)"><i class="el-icon-plus"></i>&nbsp;选择</el-button>
@@ -27,14 +41,13 @@
             <div ref="pageViewer" class="flex flex-ai-center wl-margin-bottom-lg">
                 <div class="flex flex-ai-center">
                     <el-pagination
-                        class="flex-main text-left"
-                        @size-change="handleSizeChangeHandle"
-                        @current-change="handleCurrentChangeHandle"
-                        :page-sizes="[10, 20, 50, 100]"
+                        @size-change="sizeChangeHandle"
+                        @current-change="currentChangeHandle"
                         :current-page="query.page"
-                        :page-size="query.limit"
+                        :page-sizes="[10, 20, 50, 100]"
+                        :page-size="query.size"
                         :total="totalPage"
-                        layout="total, sizes, prev, pager, next">
+                        layout="total, sizes, prev, pager, next, jumper">
                     </el-pagination>
                 </div>
             </div>
@@ -68,10 +81,14 @@ export default {
             show: false,
             tableHeight: '100%',
             totalPage: 0,
+            pageIndex: 1,
             query: {
                 page: 1,
-                limit: 10
+                size: 10
             },
+            queryParams: {},
+            dataListLoading: false,
+            dataList: [],
             itemList: []
         }
     },
@@ -93,7 +110,7 @@ export default {
     created () {
         if (this.config.queryConfig && this.config.queryConfig.length > 0) {
             this.config.queryConfig.forEach(val => {
-                this.$set(this.query, val.key, '')
+                this.$set(this.queryParams, val.key, '')
             })
         }
         this.fetchList(true)
@@ -104,25 +121,39 @@ export default {
             if (isReload) {
                 this.query.page = 1
             }
-            this.$http.request(this.config.url, this.query, false, true).then(({data}) => {
-                if (data && data.code === 0) {
-                    this.itemList = data.page.list
-                    this.totalPage = data.page.totalCount
+            let params = {_start: (this.query.page-1)*this.query.size, _limit: this.query.size, _sort: 'id:DESC' }
+            for (let key in this.queryParams) {
+                params[key] = this.queryParams[key]
+            }
+            this.$http.request(this.config.url, params, false, true).then(({data}) => {
+                if (data) {
+                    this.dataList = data
                 } else {
-                    this.itemList = []
-                    this.totalPage = 1
-                    this.$message.error(data.msg)
+                    this.dataList = []
                 }
+                this.dataListLoading = false
             })
-        },        
+            this.handleFetchCount(this.config.url, params, (count) => {
+                this.totalPage = count
+            })
+        },
+        // 总数
+        handleFetchCount(key, params, callback) {
+            delete params['_start']
+            delete params['_limit']
+            this.$http.request(key, params, false, true).then(({data}) => {
+              callback((+data||0))
+            }).catch(() => {
+              callback(0)
+            })
+        },
         // 每页数
-        handleSizeChangeHandle (val) {
-            this.query.limit = val
-            this.query.page = 1
-            this.fetchList()
+        sizeChangeHandle (val) {
+            this.query.size = val
+            this.fetchList(true)
         },
         // 当前页
-        handleCurrentChangeHandle (val) {
+        currentChangeHandle (val) {
             this.query.page = val
             this.fetchList()
         },

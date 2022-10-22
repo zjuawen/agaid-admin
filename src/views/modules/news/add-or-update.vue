@@ -1,22 +1,27 @@
 <template>
     <div class="mod-articles-new">
         <el-row :gutter="20">
-            <el-form :model="dataForm" :rules="dataRule" label-position="top" ref="dataForm" @keyup.enter.native="dataFormSubmit()">
+            <el-form :model="dataForm" :rules="dataRule" label-width="60px" ref="dataForm" @keyup.enter.native="dataFormSubmit()">
                 <el-col :span="16">
                     <el-card>
                         <div slot="header" class="clearfix">
-                            <span class="text-bold">文章信息</span>
+                            <span class="text-bold">资讯信息</span>
                         </div>
                         <el-form-item label="标题" prop="title">
                             <el-input v-model="dataForm.title" placeholder="标题"></el-input>
                         </el-form-item>
-                        <!-- <el-form-item label="简短标题" prop="abbr">
-                            <el-input v-model="dataForm.abbr" placeholder="简短标题"></el-input>
-                        </el-form-item> -->
+                        <el-form-item label="类型" prop="type">
+                            <el-radio-group v-model="dataForm.type" size="small">
+                                <el-radio-button v-for="item in typeDict" :label="item.code">{{item.value}}</el-radio-button>
+                            </el-radio-group>
+                        </el-form-item>
+                        <el-form-item label="置顶" prop="is_top">
+                            <el-switch v-model="dataForm.is_top" active-color="#409EFF">置顶</el-switch>
+                        </el-form-item>
                         <el-form-item label="描述" prop="description">
                             <el-input v-model="dataForm.description" type="textarea" :rows="6" placeholder="描述"></el-input>
                         </el-form-item>
-                        <el-form-item label="内容" prop="content">
+                        <el-form-item v-if="dataForm.type==1" label="内容" prop="content">
                             <tinymce v-model="dataForm.content"></tinymce>
                         </el-form-item>
                     </el-card>
@@ -29,25 +34,12 @@
                             <el-button class="flex-main" type="success" @click="dataFormSubmit">保存</el-button>
                         </div>
                     </el-card>
-                    <el-card label="属性" class="wl-margin-bottom-sm">
-                        <div slot="header" class="clearfix">
-                            <span>属性</span>
-                        </div>
-                        <el-form-item label="分类" prop="categories">
-                            <el-select class="w-full" v-model="dataForm.categories" multiple placeholder="请选择">
-                                <treeOptions :options="categoriesTree"></treeOptions>
-                            </el-select>
-                        </el-form-item>
-                        <el-form-item label="排序" prop="sort">
-                            <el-input v-model="dataForm.sort" placeholder="排序，从小到大，默认100"></el-input>
-                        </el-form-item>
-                    </el-card>
-                    <el-card class="wl-margin-bottom-sm" :body-style="{padding: '10px'}">
+                    <el-card v-if="dataForm.type==1" class="wl-margin-bottom-sm" :body-style="{padding: '10px'}">
                         <div slot="header" class="flex flex-ai-center">
                             <span class="flex-main">封面图</span>
                             <el-button class="pull-right wl-padding-0" type="text" @click="handleShowMedia('image', 'image')">媒体库</el-button>
                         </div>
-                        <el-form-item prop="image" class="wl-margin-bottom-0">
+                        <el-form-item prop="image" label-width="0" class="wl-margin-bottom-0">
                             <el-upload
                                 class="uploader flow-hide"
                                 name="files"
@@ -63,12 +55,12 @@
                             </el-upload>
                         </el-form-item>
                     </el-card>
-                    <el-card class="wl-margin-bottom-sm" :body-style="{padding: '10px'}">
+                    <el-card v-if="dataForm.type==2" class="wl-margin-bottom-sm" :body-style="{padding: '10px'}">
                         <div slot="header" class="flex flex-ai-center">
                             <span class="flex-main">视频</span>
                             <el-button class="pull-right wl-padding-0" type="text" @click="handleShowMedia('video', 'video')">媒体库</el-button>
                         </div>
-                        <el-form-item prop="image" class="wl-margin-bottom-0">
+                        <el-form-item prop="image" label-width="0" class="wl-margin-bottom-0">
                             <el-upload
                                 class="uploader flow-hide"
                                 name="files"
@@ -97,14 +89,6 @@
                             <div>{{dataForm.author.username||'-'}}</div>
                         </div>
                     </el-card>
-                    <!-- <el-card>
-                        <div slot="header" class="clearfix">
-                            <span>预览</span>
-                        </div>
-                        <div class="article-preview scrollbar">
-                            <div v-html="dataForm.content"></div>
-                        </div>
-                    </el-card> -->
                 </el-col>
                 
             </el-form>
@@ -124,38 +108,24 @@ export default {
     data () {
         return {
             loading: true,
-            showMedia: false,
-            mediaKey: '',
-            mediaAccept: '',
-            actType: null,
-            actTypeCN: [],
-            categories: [],
-            categoriesTree: [],
+            typeDict: [],
             dataForm: {
                 id: 0,
                 title: '',
-                abbr: '',
-                slug: '',
-                type: 2,
-                sort: 100,
                 description: '',
                 content: '',
-                categories: [],
-                image: {},
+                images: {},
+                video: {},
+                type: 1,
+                is_top: false,
                 author: {}
             },
             dataRule: {
                 title: [
                     { required: true, message: '标题不能为空', trigger: 'blur' }
                 ],
-                categories: [
-                    { required: true, message: '分类不能为空', trigger: 'blur' }
-                ],
-                description: [
-                    { required: true, message: '描述不能为空', trigger: 'blur' }
-                ],
-                content: [
-                    { required: true, message: '内容不能为空', trigger: 'blur' }
+                type: [
+                    { required: true, message: '请选择类型', trigger: 'blur' }
                 ]
             }
         }
@@ -166,16 +136,15 @@ export default {
       }
     },
     created () {
+        this.getDataDict(['news_type'], () => {
+            this.$set(this, 'typeDict', this.getDictByClassName('news_type'))
+        })
     },
     activated () {
         this.loading = true
-        if (this.$route.query.slug) {
-            this.handleInit(this.$route.query.slug)
+        if (this.$route.query.id) {
+            this.handleInit(this.$route.query.id)
         } else {
-            this.dataForm.slug = getUUID()
-            this.actType = this.$route.query.type || null
-            this.dataForm.type = this.$route.query.type || null
-            this.handleFetchCategory()
             this.loading = false
         }
     },
@@ -183,19 +152,12 @@ export default {
     },
     methods: {
         // 获取详情
-        handleInit (slug) {
-            this.dataForm.slug = slug || getUUID()
-            if (this.dataForm.slug) {
-                this.$http.request(['articles_info', this.dataForm.slug], {}, false, true).then(({data}) => {
+        handleInit (id) {
+            this.dataForm.id = id
+            if (this.dataForm.id) {
+                this.$http.request(['atnews_info', this.dataForm.id], {}, false, true).then(({data}) => {
                     if (data) {
-                        if (data.categories && data.categories.length > 0) {
-                            data.categories = data.categories.map(v => { return v.id })
-                        } else {
-                            data.categories = []
-                        }
-                        this.actType = data.type
                         this.dataForm = data
-                        this.handleFetchCategory()
                     }
                 }).finally(() => {
                     this.$set(this, 'loading', false)
@@ -205,38 +167,6 @@ export default {
                     this.$refs['dataForm'].resetFields()
                     this.loading = false
                 })
-            }
-        },
-        // 获取分类
-        handleFetchCategory() {
-            if (!this.actType) {
-                this.categories = []
-                this.categoriesTree = []
-                return
-            }
-            this.$http.request('category_list', {type: this.actType}, false, true).then(({data}) => {
-                if (data && data.length > 0) {                    
-                    data.forEach(v => {
-                        v.parentId = (v.parent&&v.parent.id) ? v.parent.id : 0
-                    })
-                    this.categories = data || []
-                    this.categoriesTree = treeDataTranslate(data)
-                } else {
-                    this.categories = []
-                    this.categoriesTree = []
-                }
-            })
-        },
-        handleShowMedia(key, accept) {
-            this.mediaKey = key
-            this.mediaAccept = accept || ''
-            this.showMedia = true
-        },
-        // 媒体库选择
-        handleMediaCallback(file) {
-            console.log(file)
-            if (this.mediaKey) {
-                this.$set(this.dataForm, this.mediaKey, file)
             }
         },
         // 上传完成回调
@@ -259,17 +189,11 @@ export default {
             this.$refs['dataForm'].validate((valid) => {
                 if (valid) {
                     let submitData = JSON.parse(JSON.stringify(this.dataForm))
-                    if (!submitData.views) {
-                        submitData.views = 0
-                    }
-                    if (!submitData.sort) {
-                        submitData.sort = 100
-                    }
                     if (submitData.id) {
-                        this.$http.request(['articles_update', submitData.id], submitData, false, true).then(({data}) => {
+                        this.$http.request(['atnews_update', submitData.id], submitData, false, true).then(({data}) => {
                             if (data && data.id) {
                                 this.$message.success('保存成功')
-                                this.handleInit(data.slug)
+                                this.handleInit(data.id)
                             } else {
                                 this.$message.error(data.msg)
                             }
@@ -281,7 +205,10 @@ export default {
                         if (!submitData.image.id) {
                             submitData.image = null
                         }
-                        this.$http.request('articles_save', submitData, false, true).then(({data}) => {
+                        if (!submitData.video.id) {
+                            submitData.video = null
+                        }
+                        this.$http.request('atnews_save', submitData, false, true).then(({data}) => {
                             if (data && data.id) {
                                 this.$message.success('保存成功')
                                 this.tabsCloseCurrentHandle()
@@ -295,7 +222,7 @@ export default {
         },
         // 发布
         handlePublished(isPublish) {
-            let uri = isPublish ? 'articles_publish' : 'articles_unpublish'
+            let uri = isPublish ? 'atnews_publish' : 'atnews_unpublish'
             if (!isPublish) {
                 this.$confirm(`取消发布该内容会自动将其更改为草稿，确定要将其取消发布?`, '提示', {
                     confirmButtonText: '确定',

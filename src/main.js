@@ -6,6 +6,7 @@ import VueCookie from 'vue-cookie'            // api: https://github.com/alfhen/
 import customize from '@/components'
 import httpRequest from '@/utils/httpRequest' // api: https://github.com/axios/axios
 import cloneDeep from 'lodash/cloneDeep'
+import { isAuth } from '@/utils'
 import '@/element-ui'                         // api: https://github.com/ElemeFE/element
 import '@/icons'                              // api: http://www.iconfont.cn/
 import '@/element-ui-theme'
@@ -22,6 +23,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 // 挂载全局
 Vue.prototype.$http = httpRequest // ajax请求方法
+Vue.prototype.isAuth = isAuth // ajax请求方法
 
 var echarts = require('echarts');
 Vue.prototype.$echarts = echarts

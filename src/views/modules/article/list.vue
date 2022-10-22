@@ -5,13 +5,13 @@
                 <el-input v-model="queryParams.title" placeholder="标题" clearable></el-input>
             </el-form-item>
             <el-form-item>
-                <categories ref="categories" v-model="queryParams.category" type="1" />
+                <selectStatus v-model="queryParams.type" keyName="article_type" placeholder="帖子类型" />
             </el-form-item>
             <el-form-item>
-                <el-select v-model="queryParams.publish" clearable placeholder="发布状态">
-                    <el-option label="已发布" value="1"></el-option>
-                    <el-option label="未发布" value="2"></el-option>
-                </el-select>
+                <selectStatus v-model="queryParams.state" keyName="auth_status" placeholder="审核状态" />
+            </el-form-item>
+            <el-form-item>
+                <selectStatus v-model="queryParams.is_delete" keyName="del_status" placeholder="帖子状态" />
             </el-form-item>
             <el-form-item label="创建时间" class="wl-margin-bottom-xs">
                 <el-date-picker
@@ -31,15 +31,9 @@
                     placeholder="结束时间">
                 </el-date-picker>
             </el-form-item>
-            <!-- <el-form-item>
-                <el-select v-model="queryParams.isHome" clearable placeholder="是否首页展示">
-                    <el-option label="是" value="1"></el-option>
-                    <el-option label="否" value="0"></el-option>
-                </el-select>
-            </el-form-item> -->
             <el-form-item>
                 <el-button @click="getDataList(true)">查询</el-button>
-                <el-button type="primary" @click="$router.push({name: 'article-add', query: {type: 1}})">新增</el-button>
+                <el-button type="primary" @click="$router.push({name: 'article-add'})">新增</el-button>
             </el-form-item>
         </el-form>
         <el-table
@@ -47,26 +41,27 @@
             border
             v-loading="dataListLoading"
             style="width: 100%;">
-            <el-table-column label="序号" type="index" width="50" align="center"></el-table-column>
-            <el-table-column prop="title" header-align="center" align="left" label="标题" :show-overflow-tooltip="true" />
+            <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
+            <el-table-column prop="title" header-align="center" align="left" label="标题" :show-overflow-tooltip="true">
+                <template slot-scope="scope">
+                    <span :class="{'is_delete':scope.row.is_delete}">{{scope.row.title}}</span>
+                </template>
+            </el-table-column>
             <el-table-column prop="description" header-align="center" align="left" label="描述" :show-overflow-tooltip="true" />
-            <el-table-column prop="status" width="200" align="center" label="分类">
+            <el-table-column prop="type" width="120" align="center" label="帖子类型">
                 <template slot-scope="scope">
-                    <el-tag v-for="item in scope.row.categories" size="mini" class="wl-margin-right-xs">{{item.name}}</el-tag>
+                    <el-tag size="mini" class="wl-margin-right-xs">{{transDict('article_type', scope.row.type)}}</el-tag>
                 </template>
             </el-table-column>
-            <!-- <el-table-column prop="is_home" width="200" align="center" label="首页展示">
+            <el-table-column prop="state" align="center" width="120" label="审核状态">
                 <template slot-scope="scope">
-                    <i v-if="scope.row.is_home" class="el-icon-success text-24 color-primary"></i>
-                    <i v-else class="el-icon-minus"></i>
-                </template>
-            </el-table-column> -->
-            <el-table-column prop="status" header-align="center" align="center" width="100" label="状态">
-                <template slot-scope="scope">
-                    <el-tag v-if="!scope.row.published_at" size="mini" type="warning" effect="dark">待发布</el-tag>
-                    <el-tag v-else size="mini" type="success" effect="dark">已发布</el-tag>
+                    <el-tag v-if="scope.row.is_delete" size="mini" type="danger" effect="dark">已删除</el-tag>
+                    <el-tag v-else size="mini" :type="authStatusCls[scope.row.state]" effect="dark">{{transDict('auth_status', scope.row.state)}}</el-tag>
                 </template>
             </el-table-column>
+            <el-table-column prop="view_count" align="center" label="浏览" width="100" />
+            <el-table-column prop="view_count" align="center" label="点赞" width="100" />
+            <el-table-column prop="view_count" align="center" label="收藏" width="100" />
             <el-table-column header-align="center" align="center" width="180" label="创建时间">
                 <template slot-scope="scope">
                     {{handleDateView(scope.row.created_at)}}
@@ -74,11 +69,11 @@
             </el-table-column>
             <el-table-column fixed="right" header-align="center" align="center" width="160" label="操作">
                 <template slot-scope="scope">
-                    <el-button v-if="!scope.row.published_at" type="text" size="small" @click="handlePublished(scope.row.id)">发布</el-button>
-                    <!-- <el-button v-if="!scope.row.is_home" type="text" size="small" @click="handleSetHome(scope.row.id, true)">首页展示</el-button>
-                    <el-button v-else type="text" size="small" @click="handleSetHome(scope.row.id, false)">取消展示</el-button> -->
-                    <el-button type="text" size="small" @click="$router.push({name: 'article-edit', query: {slug: scope.row.slug}})">修改</el-button>
-                    <el-button type="text" size="small" class="color-danger" @click="deleteHandle(scope.row)">删除</el-button>
+                    <el-button type="text" size="small" @click="$router.push({name: 'article-detail', query: {id: scope.row.id}})">详情</el-button>
+                    <el-button v-if="isAuth('article:auth') && scope.row.state==0 && !scope.row.is_delete" type="text" size="small" @click="handleShowAuth(scope.row)">审核</el-button>
+                    <!-- <el-button type="text" size="small" @click="$router.push({name: 'article-edit', query: {id: scope.row.id}})">修改</el-button> -->
+                    <el-button v-if="scope.row.is_delete" type="text" size="small" class="color-warning" @click="deleteHandle(scope.row, false)">恢复</el-button>
+                    <el-button v-else type="text" size="small" class="color-danger" @click="deleteHandle(scope.row, true)">删除</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -91,6 +86,22 @@
             :total="totalPage"
             layout="total, sizes, prev, pager, next, jumper">
         </el-pagination>
+
+        <!-- 审核 -->
+        <el-dialog
+            title="审核"
+            :visible.sync="showAuthForm">
+            <el-form ref="authForm">
+                <el-form-item label="审批意见">
+                    <el-input v-model="authContent" type="textarea" :rows="6" placeholder="请输入审批意见"></el-input>
+                </el-form-item>
+            </el-form>
+            <span slot="footer" class="dialog-footer">
+                <el-button :loading="authLoading" @click="showAuthForm = false">取 消</el-button>
+                <el-button type="danger" :loading="authLoading" @click="handleDoAuth(false)">不通过</el-button>
+                <el-button type="primary" :loading="authLoading" @click="handleDoAuth(true)">通过</el-button>
+            </span>
+        </el-dialog>
     </div>
 </template>
 
@@ -101,13 +112,17 @@ export default {
     data () {
         return {
             firstLoad: true,
+            showAuthForm: false,
+            typeDict: [],
+            authDict: [],
+            typeCls: [],
             queryParams: {
                 page: 1,
                 size: 10,
                 title: '',
-                category: '',
-                isHome: null,
-                publish: null,
+                type: '',
+                state: '',
+                is_delete: '',
                 startTime: '',
                 endTime: ''
             },
@@ -115,42 +130,44 @@ export default {
             dataList: [],
             dataListLoading: false,
             dataListSelections: [],
-            addOrUpdateVisible: false
+            addOrUpdateVisible: false,
+            authLoading: false,
+            cachedRow: {},
+            authContent: '',
         }
     },
     components: {
     },
     created () {
+        this.getDataDict(['article_type', 'auth_status'], () => {
+            this.$set(this, 'typeDict', this.getDictByClassName('article_type'))
+            this.$set(this, 'authDict', this.getDictByClassName('auth_status'))
+        })
         this.$nextTick(() => {
             this.firstLoad = false
         })
     },
     activated () {
         this.getDataList()
-        if (!this.firstLoad) {
-            this.$refs.categories.fetchCategoriesList()
-        }
     },
     methods: {
         // 获取数据列表
         getDataList (isReload) {
             if (isReload) {
-                this.pageIndex = 1
+                this.queryParams.page = 1
             }
-            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, type: 1, _publicationState: 'preview', _sort: 'id:DESC' }
+            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, _sort: 'updated_at:DESC' }
             if (this.queryParams.title) {
                 params['title_contains'] = this.queryParams.title
             }
-            if (this.queryParams.category) {
-                params['categories_in'] = this.queryParams.category
+            if (this.queryParams.type) {
+                params['type'] = this.queryParams.type
             }
-            if (this.queryParams.isHome != null) {
-                params['is_home'] = this.queryParams.isHome
+            if (this.queryParams.state != null) {
+                params['state'] = this.queryParams.state
             }
-            if (this.queryParams.publish == 1) {
-                params['_publicationState'] = 'live'
-            } else if (this.queryParams.publish == 2) {
-                params['published_at_null'] = true
+            if (this.queryParams.is_delete != null) {
+                params['is_delete'] = this.queryParams.is_delete
             }
             if (this.queryParams.startTime && this.queryParams.endTime && this.queryParams.startTime >= this.queryParams.endTime) {
                 this.$message.error('开始时间应小于结束时间')
@@ -188,37 +205,48 @@ export default {
         selectionChangeHandle (val) {
             this.dataListSelections = val
         },
-        // 发布
-        handlePublished(id) {
-            this.$http.request(['articles_publish', id], {}, false, true).then(({data}) => {
+        // 审核-显示
+        handleShowAuth(item) {
+            this.cachedRow = item
+            this.authContent = ''
+            this.showAuthForm = true
+        },
+        // 审核
+        handleDoAuth(isPass) {
+            if (this.authLoading) {
+                return
+            }
+            if (!isPass && !this.authContent) {
+                this.$message.error('不通过需要输入审批意见，请输入您的审批意见')
+                return
+            }
+            let submitData = JSON.parse(JSON.stringify(this.cachedRow))
+            let _state = isPass ? 1 : 2
+            this.authLoading = true
+            this.$http.request(['articles_update', submitData.id], {auth_content: this.authContent, state: _state}, false, true).then(({data}) => {
                 if (data && data.id) {
                     this.$message.success('操作成功')
-                    this.getDataList()
-                }
-            })
-        },
-        // 首页展示
-        handleSetHome(id, isHome) {
-            this.$http.request(['articles_update', id], {is_home: isHome}, false, false).then(({data}) => {
-                if (data && data.id) {
-                    this.$message.success('设置成功')
+                    this.$set(this, 'showAuthForm', false)
                     this.getDataList()
                 } else {
                     this.$message.error(data.msg)
                 }
+            }).finally(() => {
+                this.$set(this, 'authLoading', false)
             })
         },
         // 删除
-        deleteHandle (row) {
-            this.$confirm(`确定要删除该文章吗?`, '提示', {
+        deleteHandle (row, isDelete) {
+            let title = '确定要'+(isDelete?'删除':'恢复')+'该帖子吗?'
+            this.$confirm(title, '提示', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
             }).then(() => {
-                this.$http.request(['articles_delete', row.id], {}, false, true).then(({data}) => {
+                this.$http.request(['articles_update', row.id], {is_delete: isDelete}, false, false).then(({data}) => {
                     if (data && data.id) {
-                        this.$message.success('删除成功')
-                        this.getDataList(true)
+                        this.$message.success('操作成功')
+                        this.getDataList()
                     } else {
                         this.$message.error(data.msg)
                     }

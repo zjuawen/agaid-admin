@@ -24,11 +24,14 @@
 .relative { position: relative;}
 .inline { display: inline-block;}
 .pointer {cursor: pointer;}
-.flow-show { overflow: visible;}
 .hide { display:none !important; }
 .space-line { white-space: pre-line;}
+.flow-show { overflow: visible;}
+.flow-hide { overflow: hidden;}
 .flow-x-auto { overflow-x: auto;}
 .flow-y-auto { overflow-y: auto;}
+.required::before { content: '*'; color: #F56C6C; margin-right: 4px;}
+.is_delete { text-decoration-line: line-through;color: #F56C6C; }
 
 .w-full { width: 100%;}
 .w-full-i { width: 100% !important;}
@@ -67,11 +70,14 @@
 .text-50 { font-size: 50px;}
 
 .text-bold { font-weight: 700;}
+.text-normal { font-weight: normal;}
 
 .text-center { text-align: center;}
 .text-left { text-align: left !important;}
 .text-right { text-align: right !important;}
 
+.box-round { border-radius: 50%; }
+.box-radius { border-radius: 6px;}
 .box-center{position: absolute;top: 50%;left: 50%;transform: translate(-50%,-50%);}
 .box-vertical-center {position: absolute;top: 50%;transform: translateY(-50%);}
 
@@ -84,6 +90,11 @@
 
 .bg-white { background-color: #ffffff;}
 .bg-body { background-color: #f1f4f5;}
+
+.border-top { border-top: 1px solid #dcdfe6; }
+.border-bottom { border-bottom: 1px solid #dcdfe6; }
+.border-left { border-left: 1px solid #dcdfe6; }
+.border-right { border-right: 1px solid #dcdfe6; }
 
 .text-ellipsis {
     white-space: nowrap;      /*超出的空白区域不换行*/
