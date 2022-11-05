@@ -46,6 +46,7 @@
                                 accept="image/*"
                                 :action="uploadAction"
                                 :headers="uploadHeader"
+                                :data="uploadData"
                                 :show-file-list="false"
                                 :on-preview="handlePreview"
                                 :on-remove="handleRemove"
@@ -67,11 +68,12 @@
                                 accept="video/*"
                                 :action="uploadAction"
                                 :headers="uploadHeader"
+                                :data="uploadData"
                                 :show-file-list="false"
                                 :on-preview="handlePreview"
                                 :on-remove="handleRemove"
                                 :on-success="handleUploadCallback">
-                                <img v-if="dataForm.video&&dataForm.video.id" :src="dataForm.video.url" class="w-full h-full" style="object-fit: cover;">
+                                <video v-if="dataForm.video&&dataForm.video.id" class="el-upload-list__item-thumbnail" :ref="'video_'+dataForm.video.id" :src="dataForm.video.url" />
                                 <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
                             </el-upload>
                         </el-form-item>
@@ -202,10 +204,10 @@ export default {
                         delete submitData['id']
                         submitData.published_at = null
                         submitData['author'] = this.userId
-                        if (!submitData.image.id) {
+                        if (!submitData.image || !submitData.image.id) {
                             submitData.image = null
                         }
-                        if (!submitData.video.id) {
+                        if (!submitData.video || !submitData.video.id) {
                             submitData.video = null
                         }
                         this.$http.request('atnews_save', submitData, false, true).then(({data}) => {

@@ -9,6 +9,10 @@ export const base = {
       uploadHeader: {
         'Authorization': 'Bearer ' + this.$cookie.get('token')
       },
+      uploadData: {
+        'fileInfo': JSON.stringify({alternativeText: 'webadmin', caption: 'webadmin'}),
+        'path': ('webadmin/'+this.handleFormatDate(new Date(), 'date-upload'))
+      },
       dictKey: 'dict_',
       dictData: {},
       authStatusCls: ['info', 'success', 'danger'],
@@ -148,6 +152,8 @@ export const base = {
           return `${month}-${day}`
         } else if (type == 'date') {
           return `${year}-${month}-${day}`
+        } else if (type == 'date-upload') {
+          return `${year}${month}${day}`
         } else if (type == 'time') {
           return `${hour}:${minute}:${second}`
         } else {

@@ -19,6 +19,7 @@
                 list-type="picture-card"
                 :action="uploadAction"
                 :headers="uploadHeader"
+                :data="$parent.uploadData"
                 :show-file-list="false"
                 :on-success="handleUploadCallback"
                 :file-list="fileList">

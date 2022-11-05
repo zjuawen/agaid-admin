@@ -3,7 +3,7 @@ import axios from 'axios'
 import router from '@/router'
 import qs from 'qs'
 import merge from 'lodash/merge'
-import { clearLoginInfo } from '@/utils'
+import { clearLoginInfo, handleFormatDate } from '@/utils'
 
 // +-------------------------------------
 // | 接口Api配置
@@ -289,6 +289,8 @@ http.request = (urlPara, data = {}, openDefultdata = false, checkParams = false,
 const uploadFile = (file, callback) => {
   let params = new FormData()
   params.append('files', file.blob())
+  params.append('fileInfo', JSON.stringify({alternativeText: 'webadmin', caption: 'webadmin'}))
+  params.append('path', ('webadmin/'+ handleFormatDate(new Date(), 'date-upload')))
   let config = {
       headers: { //添加请求头
           'Content-Type': 'multipart/form-data',

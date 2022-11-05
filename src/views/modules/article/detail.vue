@@ -61,7 +61,10 @@
                                     <template v-for="(item, index) in consultsList">
                                         <el-timeline-item size="large" color="#0bbd87" icon="el-icon-more" placement="top" :timestamp="handleSetTimestamp(item, index)">
                                             <el-card shadow="never">
-                                                <h4 class="text-h4 text-normal wl-margin-0">{{ !item.parent?item.content:item.reply_content}}</h4>
+                                                <h4 class="text-h4 text-normal wl-margin-0">
+                                                    <el-tag :type="authCls[item.status]" size="mini">{{transDict('auth_status', item.status)}}</el-tag>
+                                                    {{ !item.parent?item.content:item.reply_content}}
+                                                </h4>
                                             </el-card>
                                         </el-timeline-item>
                                     </template>
@@ -97,6 +100,7 @@ export default {
     data () {
         return {
             loading: true,
+            authCls: ['info', 'success', 'danger'],
             previewPath: '',
             consultsLoading: true,
             consultsCount: 0,

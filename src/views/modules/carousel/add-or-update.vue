@@ -79,6 +79,7 @@
                                     name="files"
                                     :action="uploadAction"
                                     :headers="uploadHeader"
+                                    :data="uploadData"
                                     :show-file-list="false"
                                     :on-preview="handlePreview"
                                     :on-success="handleUploadCallback">

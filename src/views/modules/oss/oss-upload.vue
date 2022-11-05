@@ -9,6 +9,7 @@
             name="files"
             :action="uploadAction"
             :headers="uploadHeader"
+            :data="$parent.uploadData"
             :before-upload="beforeUploadHandle"
             :on-success="successHandle"
             multiple

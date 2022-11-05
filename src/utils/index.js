@@ -2,6 +2,12 @@ import Vue from 'vue'
 import router from '@/router'
 import store from '@/store'
 
+
+
+  // 给日、月添加前缀0
+function addDatePrefix (d) {
+    return `0${d}`.slice(-2)
+}
 /**
  * 获取uuid
  */
@@ -67,4 +73,36 @@ export function clearLoginInfo () {
   sessionStorage.removeItem("toke")
   store.commit('resetStore')
   router.options.isAddDynamicMenuRoutes = false
+}
+
+   // 日期格式化 yyyy-MM-dd
+export function handleFormatDate(d, type) {
+    if (!d) {
+        return ''
+    }
+    let date = null
+    if (d instanceof Date) {
+        date = d
+    } else {
+        d = d.replace(/-/g, '/')
+        date = new Date(d)
+    }
+    let year = date.getFullYear()
+    let month = addDatePrefix(date.getMonth() + 1)
+    let day = addDatePrefix(date.getDate())
+    let hour = addDatePrefix(date.getHours())
+    let minute = addDatePrefix(date.getMinutes())
+    let second = addDatePrefix(date.getSeconds())
+
+    if (type == 'month') {
+      return `${month}-${day}`
+    } else if (type == 'date') {
+      return `${year}-${month}-${day}`
+    } else if (type == 'date-upload') {
+      return `${year}${month}${day}`
+    } else if (type == 'time') {
+      return `${hour}:${minute}:${second}`
+    } else {
+      return `${year}-${month}-${day} ${hour}:${minute}:${second}`
+    }
 }

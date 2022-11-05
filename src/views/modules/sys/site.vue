@@ -28,6 +28,7 @@
                                 name="files"
                                 :action="uploadAction"
                                 :headers="uploadHeader"
+                                :data="uploadData"
                                 :show-file-list="false"
                                 :on-preview="handlePreview"
                                 :on-success="handleUploadCallback">
@@ -35,51 +36,6 @@
                                 <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
                             </el-upload>
                         </el-form-item>
-                    </el-card>
-                </el-col>
-                <el-col :span="12">
-                    <el-card class="wl-margin-bottom-sm wl-padding-bottom-sm" label="友情链接">
-                        <div slot="header" class="clearfix">
-                            友情链接
-                        </div>
-                        <el-table
-                            :data="dataForm.links"
-                            border
-                            v-loading="dataListLoading"
-                            style="width: 100%;">
-                            <el-table-column
-                                type="index"
-                                align="center"
-                                width="50">
-                            </el-table-column>
-                            <el-table-column
-                                align="center"
-                                label="名称">
-                                <template slot-scope="scope">
-                                    <el-input v-model="scope.row.title" placeholder="名称"></el-input>
-                                </template>
-                            </el-table-column>
-                            <el-table-column
-                                align="center"
-                                label="链接">
-                                <template slot-scope="scope">
-                                    <el-input v-model="scope.row.url" placeholder="链接"></el-input>
-                                </template>
-                            </el-table-column>
-                            <el-table-column
-                                fixed="right"
-                                header-align="center"
-                                align="center"
-                                width="100"
-                                label="操作">
-                                <template slot-scope="scope">
-                                    <el-button type="text" size="small" class="color-danger" @click="deleteHandle(scope.row.id)">删除</el-button>
-                                </template>
-                            </el-table-column>
-                        </el-table>
-                        <div class="flex flex-ai-center flex-jc-center text-center wl-margin-top-lg">
-                            <i class="el-icon-circle-plus-outline wl-margin-right-lg text-30 color-gray pointer" @click="handleAddItem"></i>
-                        </div>
                     </el-card>
                 </el-col>
                 <el-col :span="24" class="text-center">

@@ -2,7 +2,7 @@
     <div class="mod-user">
         <el-form :inline="true" :model="queryParams" @keyup.enter.native="getDataList()">
             <el-form-item>
-                <el-input v-model="queryParams.title" placeholder="标题" clearable></el-input>
+                <el-input v-model="queryParams.description" placeholder="内容" clearable></el-input>
             </el-form-item>
             <el-form-item>
                 <selectStatus v-model="queryParams.type" keyName="article_type" placeholder="帖子类型" />
@@ -42,12 +42,16 @@
             v-loading="dataListLoading"
             style="width: 100%;">
             <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
-            <el-table-column prop="title" header-align="center" align="left" label="标题" :show-overflow-tooltip="true">
+            <!-- <el-table-column prop="title" header-align="center" align="left" label="标题" :show-overflow-tooltip="true">
                 <template slot-scope="scope">
                     <span :class="{'is_delete':scope.row.is_delete}">{{scope.row.title}}</span>
                 </template>
+            </el-table-column> -->
+            <el-table-column prop="description" header-align="center" align="left" label="内容" :show-overflow-tooltip="true">
+                <template slot-scope="scope">
+                    <span :class="{'is_delete':scope.row.is_delete}">{{scope.row.description}}</span>
+                </template>
             </el-table-column>
-            <el-table-column prop="description" header-align="center" align="left" label="描述" :show-overflow-tooltip="true" />
             <el-table-column prop="type" width="120" align="center" label="帖子类型">
                 <template slot-scope="scope">
                     <el-tag size="mini" class="wl-margin-right-xs">{{transDict('article_type', scope.row.type)}}</el-tag>
@@ -119,7 +123,7 @@ export default {
             queryParams: {
                 page: 1,
                 size: 10,
-                title: '',
+                description: '',
                 type: '',
                 state: '',
                 is_delete: '',
@@ -157,8 +161,8 @@ export default {
                 this.queryParams.page = 1
             }
             let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, _sort: 'updated_at:DESC' }
-            if (this.queryParams.title) {
-                params['title_contains'] = this.queryParams.title
+            if (this.queryParams.description) {
+                params['description_contains'] = this.queryParams.description
             }
             if (this.queryParams.type) {
                 params['type'] = this.queryParams.type

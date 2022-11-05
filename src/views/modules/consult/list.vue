@@ -91,7 +91,7 @@
                 <el-card v-if="cachedRow.article&&cachedRow.article.id" class="box-border-none wl-margin-top-xs" shadow="never">
                     <div class="text-h3 flex flex-ai-center pointer" @click="showDetail=false;$router.push({name: 'article-detail', query: {id: cachedRow.article.id}})">
                         <i class="el-icon-document color-gray"></i>
-                        <div class="flex-main">&nbsp;{{cachedRow.article.title||''}}&nbsp;</div>
+                        <div class="flex-main text-ellipsis">&nbsp;{{cachedRow.article.description||''}}&nbsp;</div>
                         <i class="el-icon-arrow-right color-gray"></i>
                     </div>
                 </el-card>
@@ -304,11 +304,12 @@ export default {
                 this.$message.error('不通过需要输入审批意见，请输入您的审批意见')
                 return
             }
-            let submitData = JSON.parse(JSON.stringify(this.cachedRow))
-            submitData.status = isPass ? 1 : 2
-            submitData.auth_content = this.authContent
+            let submitData = {
+                status: isPass ? 1 : 2,
+                auth_content: this.authContent
+            }
             this.authLoading = true
-            this.$http.request(['consults_update', submitData.id], submitData, false, true).then(({data}) => {
+            this.$http.request(['consults_update', this.cachedRow.id], submitData, false, true).then(({data}) => {
                 if (data && data.id) {
                     this.$message.success('操作成功')
                     this.$set(this, 'showAuthForm', false)

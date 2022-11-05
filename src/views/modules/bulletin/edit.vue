@@ -56,6 +56,7 @@
                                 accept="image/*"
                                 :action="uploadAction"
                                 :headers="uploadHeader"
+                                :data="uploadData"
                                 :show-file-list="false"
                                 :on-preview="handlePreview"
                                 :on-remove="handleRemove"

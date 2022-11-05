@@ -36,7 +36,7 @@
             </el-form-item>
             <el-form-item>
                 <el-button @click="getDataList(true)">查询</el-button>
-                <el-button type="primary" @click="$router.push({name: 'news-add', query: {type: 1}})">新增</el-button>
+                <el-button type="primary" @click="$router.push({name: 'news-add'})">新增</el-button>
             </el-form-item>
         </el-form>
         <el-table
@@ -140,7 +140,7 @@ export default {
             if (isReload) {
                 this.queryParams.page = 1
             }
-            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, type: 1, _publicationState: 'preview', _sort: 'updated_at:DESC' }
+            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, _publicationState: 'preview', _sort: 'updated_at:DESC' }
             if (this.queryParams.title) {
                 params['title_contains'] = this.queryParams.title
             }
