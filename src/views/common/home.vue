@@ -50,122 +50,149 @@
 				</el-card>
 	  		</el-col>
 	  	</el-row>
-		<el-row :gutter="10" class="wl-margin-bottom-xs">
-	  		<el-col :span="12" class="wl-margin-bottom-xs"> 
-	  			<el-card class="box-card" :body-style="{'padding': 0, 'height': '310px'}">
-	  				<div slot="header" class="flex flex-ai-center">
-					    <span class="flex-main text-bold">资讯（共{{newsCount||'-'}}条记录）</span>
-					    <el-button type="text"  @click="$router.push({name: 'news-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
+	  	<el-row :gutter="10" class="wl-margin-bottom-xs">
+	  		<el-col :span="16">
+			  	<el-card class="box-card" :body-style="{'height': '380px'}">
+			  		<div slot="header" class="clearfix">
+					    <span>最新</span>
 					</div>
-			        <el-table
-			            :data="newsList"
-			            style="width: 100%;">
-			            <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
-			            <el-table-column prop="title" align="left" label="标题" :show-overflow-tooltip="true" />
-			            <el-table-column prop="description" align="left" label="描述" :show-overflow-tooltip="true" />
-			            <el-table-column prop="is_top" width="80" align="center" label="类型">
-			                <template slot-scope="scope">
-			                    {{transDict('news_type', scope.row.type)}}
-			                </template>
-			            </el-table-column>
-			            <el-table-column prop="status" header-align="center" align="center" width="100" label="状态">
-			                <template slot-scope="scope">
-			                    <el-tag v-if="!scope.row.published_at" size="mini" type="warning" effect="dark">待发布</el-tag>
-			                    <el-tag v-else size="mini" type="success" effect="dark">已发布</el-tag>
-			                </template>
-			            </el-table-column>
-			            <el-table-column header-align="center" align="center" width="180" label="更新时间">
-			                <template slot-scope="scope">
-			                    {{handleDateView(scope.row.updated_at)}}
-			                </template>
-			            </el-table-column>
-			            </el-table-column>
-			        </el-table>
+			  		<el-tabs tab-position="left">
+					    <el-tab-pane label="资讯">
+					    	<el-table
+					            :data="newsList"
+					            style="width: 100%;">
+					            <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
+					            <el-table-column prop="title" align="left" label="标题" :show-overflow-tooltip="true" />
+					            <el-table-column prop="description" align="left" label="描述" :show-overflow-tooltip="true" />
+					            <el-table-column prop="type" width="80" align="center" label="类型">
+					                <template slot-scope="scope">
+					                    {{transDict('news_type', scope.row.type)}}
+					                </template>
+					            </el-table-column>
+					            <el-table-column prop="status" header-align="center" align="center" width="100" label="状态">
+					                <template slot-scope="scope">
+					                    <el-tag v-if="!scope.row.published_at" size="mini" type="warning" effect="dark">待发布</el-tag>
+					                    <el-tag v-else size="mini" type="success" effect="dark">已发布</el-tag>
+					                </template>
+					            </el-table-column>
+					            <el-table-column header-align="center" align="center" width="180" label="更新时间">
+					                <template slot-scope="scope">
+					                    {{handleDateView(scope.row.updated_at)}}
+					                </template>
+					            </el-table-column>
+					            </el-table-column>
+					        </el-table>
+					        <div class="text-right">
+					        	<el-button type="text"  @click="$router.push({name: 'news-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
+					        </div>
+					    </el-tab-pane>
+					    <el-tab-pane label="贴吧">
+					    	<el-table
+					            :data="articleList"
+					            style="width: 100%;">
+					            <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
+					            <el-table-column prop="description" align="left" label="描述" :show-overflow-tooltip="true" />
+					            <el-table-column prop="type" width="80" align="center" label="类型">
+					                <template slot-scope="scope">
+					                    {{transDict('article_type', scope.row.type)}}
+					                </template>
+					            </el-table-column>
+					            <el-table-column prop="state" align="center" width="120" label="状态">
+					                <template slot-scope="scope">
+					                    <el-tag v-if="scope.row.is_delete" size="mini" type="danger" effect="dark">已删除</el-tag>
+					                    <el-tag v-else size="mini" :type="authStatusCls[scope.row.state]" effect="dark">{{transDict('auth_status', scope.row.state)}}</el-tag>
+					                </template>
+					            </el-table-column>
+					            <el-table-column header-align="center" align="center" width="180" label="更新时间">
+					                <template slot-scope="scope">
+					                    {{handleDateView(scope.row.updated_at)}}
+					                </template>
+					            </el-table-column>
+					            </el-table-column>
+					        </el-table>
+					        <div class="text-right">
+					        	<el-button type="text"  @click="$router.push({name: 'article-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
+					        </div>
+					    </el-tab-pane>
+					    <el-tab-pane label="专家">
+					    	<el-table
+					            :data="professorList"
+					            style="width: 100%;">
+					            <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
+					            <el-table-column prop="name" align="left" label="专家姓名" width="140" :show-overflow-tooltip="true" />
+					            <el-table-column prop="description" align="left" label="专家介绍" :show-overflow-tooltip="true" />
+					            <el-table-column prop="phone" align="center" width="140" label="联系电话" />
+					            <el-table-column prop="area" align="center" label="服务区域" />
+					        </el-table>
+					        <div class="text-right">
+					        	<el-button type="text"  @click="$router.push({name: 'professor-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
+					        </div>
+					    </el-tab-pane>
+					    <el-tab-pane label="评论">
+					    	<el-table
+					            :data="consultList"
+					            style="width: 100%;">
+					            <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
+					            <el-table-column prop="content" align="left" label="内容" :show-overflow-tooltip="true">
+					                <template slot-scope="scope">
+					                    {{scope.row.content}}
+					                </template>
+					            </el-table-column>
+					            <el-table-column prop="status" align="center" label="审核状态" width="120">
+					                <template slot-scope="scope">
+					                    <el-tag :type="authStatusCls[scope.row.status]" size="mini">{{transDict('auth_status', scope.row.status)}}</el-tag>
+					                </template>
+					            </el-table-column>
+					            <el-table-column prop="status" align="center" label="类型" width="120">
+					                <template slot-scope="scope">
+					                    <el-tag v-if="scope.row.article&&scope.row.article.id" type="primary" size="mini">文章评论</el-tag>
+					                    <el-tag v-else type="success" size="mini">咨询</el-tag>
+					                </template>
+					            </el-table-column>
+					            <el-table-column header-align="center" align="center" width="200" label="创建时间">
+					                <template slot-scope="scope">
+					                    {{handleDateView(scope.row.created_at)}}
+					                </template>
+					            </el-table-column>
+					        </el-table>
+					        <div class="text-right">
+					        	<el-button type="text"  @click="$router.push({name: 'consult-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
+					        </div>
+					    </el-tab-pane>
+				  	</el-tabs>
 				</el-card>
-	  		</el-col>
-	  		<el-col :span="12" class="wl-margin-bottom-xs"> 
-	  			<el-card class="box-card" :body-style="{'padding': 0, 'height': '310px'}">
-	  				<div slot="header" class="flex flex-ai-center">
-					    <span class="flex-main text-bold">贴吧（共{{articleCount||'-'}}条记录）</span>
-					    <el-button type="text"  @click="$router.push({name: 'article-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
+			</el-col>
+			<el-col :span="8">
+				<el-card class="box-card" :body-style="{'height': '380px'}">
+					<div slot="header" class="clearfix">
+					    <span>快捷入口</span>
 					</div>
-			        <el-table
-			            :data="articleList"
-			            style="width: 100%;">
-			            <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
-			            <el-table-column prop="description" align="left" label="描述" :show-overflow-tooltip="true" />
-			            <el-table-column prop="type" width="80" align="center" label="类型">
-			                <template slot-scope="scope">
-			                    {{transDict('article_type', scope.row.type)}}
-			                </template>
-			            </el-table-column>
-			            <el-table-column prop="state" align="center" width="120" label="状态">
-			                <template slot-scope="scope">
-			                    <el-tag v-if="scope.row.is_delete" size="mini" type="danger" effect="dark">已删除</el-tag>
-			                    <el-tag v-else size="mini" :type="authStatusCls[scope.row.state]" effect="dark">{{transDict('auth_status', scope.row.state)}}</el-tag>
-			                </template>
-			            </el-table-column>
-			            <el-table-column header-align="center" align="center" width="180" label="更新时间">
-			                <template slot-scope="scope">
-			                    {{handleDateView(scope.row.updated_at)}}
-			                </template>
-			            </el-table-column>
-			            </el-table-column>
-			        </el-table>
+					<el-row :gutter="10" class="wl-margin-bottom-xs">
+						<el-col :span="12">
+							<div class="text-center pointer" @click="$router.push({name: 'news-add'})">
+								<icon-svg name="editor" class="text-36"></icon-svg>
+								<div class="">添加资讯</div>
+							</div>
+						</el-col>
+						<el-col :span="12">
+							<div class="text-center pointer" @click="$router.push({name: 'professor-add'})">
+								<i class="el-icon-user text-36"></i>
+								<div class="">添加专家</div>
+							</div>
+						</el-col>
+					</el-row>
+					<el-row :gutter="10" class="wl-margin-bottom-xs wl-margin-top-xl">
+						<el-col :span="12">
+							<div class="text-center pointer" @click="$router.push({name: 'bulletin-add'})">
+								<icon-svg name="tixing" class="text-36"></icon-svg>
+								<div class="">添加公告</div>
+							</div>
+						</el-col>
+						<el-col :span="12">&nbsp;</el-col>
+					</el-row>
 				</el-card>
-	  		</el-col>
-	  		<el-col :span="12" class="wl-margin-bottom-xs"> 
-	  			<el-card class="box-card" :body-style="{'padding': 0, 'height': '310px'}">
-	  				<div slot="header" class="flex flex-ai-center">
-					    <span class="flex-main text-bold">专家（共{{professorCount||'-'}}条记录）</span>
-					    <el-button type="text"  @click="$router.push({name: 'professor-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
-					</div>
-			        <el-table
-			            :data="professorList"
-			            style="width: 100%;">
-			            <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
-			            <el-table-column prop="name" align="left" label="专家姓名" width="140" :show-overflow-tooltip="true" />
-			            <el-table-column prop="description" align="left" label="专家介绍" :show-overflow-tooltip="true" />
-			            <el-table-column prop="phone" align="center" width="140" label="联系电话" />
-			            <el-table-column prop="area" align="center" label="服务区域" />
-			        </el-table>
-				</el-card>
-	  		</el-col>
-	  		<el-col :span="12" class="wl-margin-bottom-xs"> 
-	  			<el-card class="box-card" :body-style="{'padding': 0, 'height': '310px'}">
-	  				<div slot="header" class="flex flex-ai-center">
-					    <span class="flex-main text-bold">评论（共{{consultCount||'-'}}条记录）</span>
-					    <el-button type="text"  @click="$router.push({name: 'consult-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
-					</div>
-			        <el-table
-			            :data="consultList"
-			            style="width: 100%;">
-			            <el-table-column label="序号" type="index" width="50" align="center"></el-table-column>
-			            <el-table-column prop="content" header-align="center" align="left" label="内容" :show-overflow-tooltip="true">
-			                <template slot-scope="scope">
-			                    {{scope.row.content}}
-			                </template>
-			            </el-table-column>
-			            <el-table-column prop="status" align="center" label="审核状态" width="120">
-			                <template slot-scope="scope">
-			                    <el-tag :type="authStatusCls[scope.row.status]" size="mini">{{transDict('auth_status', scope.row.status)}}</el-tag>
-			                </template>
-			            </el-table-column>
-			            <el-table-column prop="status" align="center" label="类型" width="120">
-			                <template slot-scope="scope">
-			                    <el-tag v-if="scope.row.article&&scope.row.article.id" type="primary" size="mini">文章评论</el-tag>
-			                    <el-tag v-else type="success" size="mini">咨询</el-tag>
-			                </template>
-			            </el-table-column>
-			            <el-table-column header-align="center" align="center" width="200" label="创建时间">
-			                <template slot-scope="scope">
-			                    {{handleDateView(scope.row.created_at)}}
-			                </template>
-			            </el-table-column>
-			        </el-table>
-				</el-card>
-	  		</el-col>
-	  	</el-row>
+			</el-col>
+		</el-row>
 		<!-- <div class="box-center">
 			<div class="text-center text-h1 wl-margin-top-sm color-info">助农小程序管理平台</div>
 		</div> -->
@@ -257,7 +284,7 @@
 	            })
 	    	},
 	    	handleFetchConsult() {
-	    		let params = {_start: 0, _limit: 6, article_null: false, _sort: 'updated_at:DESC' }
+	    		let params = {_start: 0, _limit: 6, article_null: false, _sort: 'created_at:DESC' }
 	            this.$http.request('consults_list', params, false, true).then(({data}) => {
 	                if (data && data.length > 0) {
 	                	this.$set(this, 'consultList', data)
