@@ -74,6 +74,7 @@ const urlConfig = {
   carousels_delete:         ['', '/carousels/${0}', methods.DELETE],
 
   category_list:            ['', '/categories', methods.GET],
+  category_count:           ['', '/categories/count', methods.GET],
   category_info:            ['', '/categories/${0}', methods.GET],
   category_save:            ['', '/categories', methods.POST],
   category_update:          ['', '/categories/${0}', methods.PUT],

@@ -37,15 +37,15 @@
             <el-table-column prop="id" header-align="center" align="center" width="80" label="ID" />
             <el-table-column prop="openid" header-align="center" align="center" label="openid" />
             <el-table-column prop="nickname" header-align="center" align="center" label="昵称" />
-            <el-table-column prop="profile_photo_url" header-align="center" align="center" label="头像">
+            <el-table-column prop="avatar" header-align="center" align="center" label="头像">
                 <template slot-scope="scope">
                     <el-image 
-                        v-if="scope.row.profile_photo_url"
+                        v-if="scope.row.avatar"
                         class="box-round"
                         style="width: 50px; height: 50px"
                         fit="cover"
-                        :src="scope.row.profile_photo_url" 
-                        :preview-src-list="[scope.row.profile_photo_url]" />
+                        :src="scope.row.avatar" 
+                        :preview-src-list="[scope.row.avatar]" />
                     <span v-else>无</span>
                 </template>
             </el-table-column>

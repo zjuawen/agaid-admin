@@ -93,7 +93,7 @@ export default {
                 this.queryParams.page = 1
             }
             this.dataListLoading = true
-			let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, _sort: 'updated_at:DESC' }
+			let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, caption: 'webadmin', _sort: 'updated_at:DESC' }
 			if (this.queryParams.mime) {
 				params['mime_contains'] = this.queryParams.mime
 			}

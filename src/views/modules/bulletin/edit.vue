@@ -10,9 +10,6 @@
                         <el-form-item label="标题" prop="title">
                             <el-input v-model="dataForm.title" placeholder="标题"></el-input>
                         </el-form-item>
-                        <el-form-item label="排序" prop="sort">
-                            <el-input v-model="dataForm.sort" placeholder="排序，从小到大，默认100"></el-input>
-                        </el-form-item>
                         <el-form-item label="内容" prop="content">
                             <tinymce v-model="dataForm.content"></tinymce>
                         </el-form-item>

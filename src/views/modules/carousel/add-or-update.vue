@@ -32,16 +32,21 @@
                                 <el-input v-model="item.title" placeholder="标题"></el-input>
                             </el-form-item>
                         </el-col>
-                        <el-col :span="12">
+                        <!-- <el-col :span="12">
                             <el-form-item label="链接">
                                 <el-input v-model="item.url" placeholder="链接"></el-input>
                             </el-form-item>
-                        </el-col>
+                        </el-col> -->
                         <el-col :span="12">
-                            <el-form-item label="文章">
+                            <el-form-item label="排序">
+                                <el-input v-model="item.sort" type="number" placeholder="排序"></el-input>
+                            </el-form-item>
+                        </el-col>
+                        <el-col :span="24">
+                            <el-form-item label="关联">
                                 <el-select
                                     class="w-full"
-                                    v-model="item.article"
+                                    v-model="item.target"
                                     filterable
                                     remote
                                     clearable
@@ -54,28 +59,21 @@
                                     <el-option
                                         v-for="item in articleList"
                                         :key="item.id"
-                                        :label="item.title"
+                                        :label="item.title||item.description"
                                         :value="item.id">
-                                        <span style="float: left; color: #8492a6; font-size: 13px">
-                                            <el-tag v-for="c in item.categories" size="mini" class="wl-margin-right-xs">{{c.name}}</el-tag>
-                                        </span>
-                                        <span style="float: right">{{ item.title }}</span>
+                                        <span style="float: right">{{ item.title||item.description }}</span>
                                     </el-option>
                                 </el-select>
                             </el-form-item>
                         </el-col>
-                        <el-col :span="12">
-                            <el-form-item label="排序">
-                                <el-input v-model="item.sort" type="number" placeholder="排序"></el-input>
-                            </el-form-item>
-                        </el-col>
-                        <el-col :span="12">
+                        <el-col :span="24">
                             <el-form-item>
                                 <template slot="label">
                                     <span><span class="color-danger">*</span>图片</span>
                                 </template>
                                 <el-upload
-                                    class="uploader text-center"
+                                    class="inline relative flow-hide"
+                                    list-type="picture-card"
                                     name="files"
                                     :action="uploadAction"
                                     :headers="uploadHeader"
@@ -83,7 +81,7 @@
                                     :show-file-list="false"
                                     :on-preview="handlePreview"
                                     :on-success="handleUploadCallback">
-                                    <img v-if="item.media&&item.media.id" :src="item.media.url" class="w-full" style="object-fit: contain;height: 198px;" :data-idx="index" @click="handleSetCached">
+                                    <img v-if="item.media&&item.media.id" :src="item.media.url" class="w-full" style="object-fit: contain;height: 100%;" :data-idx="index" @click="handleSetCached">
                                     <i v-else class="el-icon-plus text-50 color-gray box-center" :data-idx="index" @click="handleSetCached"></i>
                                 </el-upload>
                                 <el-button class="wl-padding-0" type="text" @click="handleShowMedia(index, 'image')">媒体库</el-button>
@@ -117,6 +115,11 @@ export default {
                 'type_1': 'atnews_list',
                 'type_2': 'professors_list',
                 'type_3': 'articles_list'
+            },
+            typeInfoUri: {
+                'type_1': 'atnews_info',
+                'type_2': 'professors_info',
+                'type_3': 'articles_info'
             },
             articleLoading: false,
             articleList: [],
@@ -168,11 +171,13 @@ export default {
             if (id) {
                 this.$http.request(['carousels_info', id], {}, false, true).then(({data}) => {
                     if (data) {
+                        data.type = data.type + ''
                         if (data.medias && data.medias.length > 0) {
                             data.medias.forEach(v => {
-                                if (v.article && v.article.id) {
-                                    this.articleList.push(JSON.parse(JSON.stringify(v.article)))
-                                    v.article = v.article.id
+                                if (v.target) {
+                                    this.handleFetchArticleInfo(data.type, v.target)
+                                    // this.articleList.push(JSON.parse(JSON.stringify(v.article)))
+                                    // v.article = v.article.id
                                 }
                             })
                         }
@@ -197,15 +202,29 @@ export default {
             if (keyword) {
                 params['title_contains'] = keyword
             }
+            if (this.dataForm.type == 2 || this.dataForm.type == 3) {
+                params['state'] = 1
+            }
             this.$http.request(uri, params, false, true).then(({data}) => {
                 if (data) {
-                    console.log('article', data)
                     this.articleList = data
                 } else {
                     this.articleList = []
                 }
             }).finally(() => {
                 this.$set(this, 'articleLoading', false)
+            })
+        },
+        // 获取文章详情
+        handleFetchArticleInfo(type, id) {
+            if (!type) {
+                return
+            }
+            let uri = this.typeInfoUri['type_'+type]
+            this.$http.request([uri, id], {}, false, true).then(({data}) => {
+                if (data) {
+                    this.articleList.push(data)
+                }
             })
         },
         handleChangeArticle(aid) {
@@ -257,6 +276,13 @@ export default {
                     let submitData = JSON.parse(JSON.stringify(this.dataForm))
                     let isErr = false
                     submitData.medias.forEach((v, k) => {
+                        if (v.target) {
+                            if (v.target.id) {
+                                v.target = v.target.id
+                            }
+                        } else {
+                            v.target = null
+                        }
                         if (!isErr && (!v.media || !v.media.id)) {
                             this.$message.error('轮播图-'+(k+1)+'图片不能为空')
                             isErr = true

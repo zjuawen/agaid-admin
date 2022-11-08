@@ -5,46 +5,19 @@
                 <el-col :span="12">
                     <el-card class="wl-margin-bottom-sm" label="站点信息">
                         <div slot="header" class="clearfix">
-                            站点信息
+                            设置
                         </div>
-                        <el-form-item label="站点名称" class="wl-margin-bottom-xs">
-                            <el-input v-model="dataForm.site_name" placeholder="站点名称"></el-input>
+                        <el-form-item label="热门搜索" class="wl-margin-bottom-xs">
+                            <el-input v-model="dataForm.search_keywords" type="textarea" rows="3" placeholder="热门搜索关键词"></el-input>
+                            <div class="color-gray">*关键词以’|‘分开，:1表示高亮显示；</div>
                         </el-form-item>
-                        <el-form-item label="地址" class="wl-margin-bottom-xs">
-                            <el-input v-model="dataForm.site_address" placeholder="站点地址"></el-input>
-                        </el-form-item>
-                        <el-form-item label="电话" class="wl-margin-bottom-xs">
-                            <el-input v-model="dataForm.site_phone" placeholder="站点电话"></el-input>
-                        </el-form-item>
-                        <el-form-item label="Copyright" class="wl-margin-bottom-xs">
-                            <el-input v-model="dataForm.site_copyright" type="textarea" placeholder="站点Copyright"></el-input>
-                        </el-form-item>
-                        <el-form-item class="wl-margin-bottom-0">
-                            <template slot="label">
-                                <span>Logo</span>
-                            </template>
-                            <el-upload
-                                class="uploader text-center"
-                                name="files"
-                                :action="uploadAction"
-                                :headers="uploadHeader"
-                                :data="uploadData"
-                                :show-file-list="false"
-                                :on-preview="handlePreview"
-                                :on-success="handleUploadCallback">
-                                <img v-if="dataForm.site_logo&&dataForm.site_logo.id" :src="baseUrl+dataForm.site_logo.url" style="object-fit: contain;height: 198px;width: 70%;">
-                                <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
-                            </el-upload>
+                        <el-form-item class="wl-margin-bottom-xs">
+                            <el-button type="success" @click="dataFormSubmit">保存</el-button>
                         </el-form-item>
                     </el-card>
                 </el-col>
-                <el-col :span="24" class="text-center">
-                    <el-button type="success" @click="dataFormSubmit">保存</el-button>
-                </el-col>
             </el-form>
         </el-row>
-
-        <el-image ref="previewEl" style="z-index: 101;width: 100%; height: 100%;display: none;" :src="dataForm.imagePath"></el-image>
     </div>
 </template>
 
@@ -60,12 +33,7 @@ export default {
             cachedIndex: null,
             dataListLoading: false,
             dataForm: {
-                site_name: '',
-                site_address: '',
-                site_phone: '',
-                site_logo: null,
-                site_coyright: '',
-                links: []
+                search_keywords: ''
             },
             dataRule: {
             }
@@ -80,7 +48,7 @@ export default {
     },
     methods: {
         // 获取详情
-        handleInit (id) {
+        handleInit () {
             this.$http.request('site_config', {}, false, true).then(({data}) => {
                 if (data) {
                     this.dataForm = data
@@ -89,48 +57,14 @@ export default {
                 
             })
         },
-        handleSetCached(e) {
-            this.cachedIndex = e.currentTarget.dataset.idx
-        },
-        // 上传完成回调
-        handleUploadCallback(res, file, fileList) {
-            if (res && res.length > 0) {
-                let file = res[0]
-                this.$set(this.dataForm, 'site_logo', file)
-            }
-        },
-        // 图片预览
-        handlePreview() {
-            this.$refs.previewEl.$el.firstChild.click()
-        },
-        handleAddItem() {
-            this.dataForm.links.push({
-                title: '',
-                url: '',
-                __component: "sections.links"
-            })
-        },
-        handleDeleteItem(idx) {
-            this.dataForm.links.splice(idx, 1)
-        },
         // 表单提交
         dataFormSubmit () {
             this.$refs['dataForm'].validate((valid) => {
                 if (valid) {
                     let submitData = JSON.parse(JSON.stringify(this.dataForm))
-                    let isErr = false
-                    submitData.links.forEach((v, k) => {
-                        if (!isErr && !v.title) {
-                            this.$message.error('友情链接-'+(k+1)+'名称不能为空')
-                            isErr = true
-                        }
-                    })
-                    if (isErr) {
-                        return
-                    }
-                    delete submitData['author']
-                    this.$http.request('site_config_save', submitData, false, true).then(({data}) => {
+                    this.$http.request('site_config_save', submitData, false, false).then(({data}) => {
                         if (data && data.id) {
+                            this.handleInit()
                             this.$message.success('保存成功')
                         } else {
                             this.$message.error(data.msg)

@@ -7,9 +7,9 @@
                         <div slot="header" class="clearfix">
                             <span class="text-bold">帖子信息</span>
                         </div>
-                        <el-form-item label="帖子标题" prop="title">
+                        <!-- <el-form-item label="帖子标题" prop="title">
                             <el-input v-model="dataForm.title" placeholder="标题"></el-input>
-                        </el-form-item>
+                        </el-form-item> -->
                         <el-form-item label="帖子类型" prop="type">
                             <selectStatus v-model="dataForm.type" class="w-full" keyName="article_type" placeholder="帖子类型" />
                         </el-form-item>
@@ -150,8 +150,11 @@ export default {
                 }
             },
             dataRule: {
-                title: [
-                    { required: true, message: '标题不能为空', trigger: 'blur' }
+                // title: [
+                //     { required: true, message: '标题不能为空', trigger: 'blur' }
+                // ],
+                type: [
+                    { required: true, message: '类型不能为空', trigger: 'blur' }
                 ],
                 description: [
                     { required: true, message: '描述不能为空', trigger: 'blur' }

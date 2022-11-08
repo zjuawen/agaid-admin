@@ -16,6 +16,25 @@
             <el-form-item label="邮箱" prop="email">
                 <el-input v-model="dataForm.email" placeholder="邮箱"></el-input>
             </el-form-item>
+            <el-form-item label="关联专家">
+                <el-select
+                    class="w-full"
+                    v-model="dataForm.professor"
+                    filterable
+                    remote
+                    clearable
+                    reserve-keyword
+                    placeholder="输入名称搜索并选择专家"
+                    :remote-method="handleFetchProfessor"
+                    :loading="professorLoading">
+                    <el-option
+                        v-for="item in professorList"
+                        :key="item.id"
+                        :label="item.name||item.description"
+                        :value="item.id">
+                    </el-option>
+                </el-select>
+            </el-form-item>
             <!-- <el-form-item label="手机号" prop="mobile">
                 <el-input v-model="dataForm.mobile" placeholder="手机号"></el-input>
             </el-form-item> -->
@@ -74,6 +93,8 @@ export default {
         }
         return {
             visible: false,
+            professorLoading: false,
+            professorList: [],
             roleList: [],
             dataForm: {
                 id: 0,
@@ -83,6 +104,7 @@ export default {
                 comfirmPassword: '',
                 email: '',
                 menuRole: null,
+                professor: null,
                 blocked: 0
             },
             dataRule: {
@@ -112,6 +134,7 @@ export default {
     methods: {
         init (id) {
             this.dataForm.id = id || 0
+            this.handleFetchProfessor('')
             this.$http.request('sys_role_list', {}, false, true).then(({data}) => {
                 this.roleList = data || []
             }).then(() => {
@@ -132,6 +155,23 @@ export default {
                 }
             })
         },
+        // 获取文章
+        handleFetchProfessor(keyword) {
+            this.professorLoading = true
+            let params = { state: 1, _start: 0, _limit: 20 }
+            if (keyword) {
+                params['name_contains'] = keyword
+            }
+            this.$http.request('professors_list', params, false, true).then(({data}) => {
+                if (data && data.length > 0) {
+                    this.professorList = data
+                } else {
+                    this.professorList = []
+                }
+            }).finally(() => {
+                this.$set(this, 'professorLoading', false)
+            })
+        },
         // 表单提交
         dataFormSubmit () {
             this.$refs['dataForm'].validate((valid) => {
@@ -143,6 +183,13 @@ export default {
                         'blocked': this.dataForm.blocked,
                         'menuRole': this.dataForm.menuRole,
                         'role': 3
+                    }
+                    if (this.dataForm.professor && this.dataForm.professor.id) {
+                        submitData.professor = this.dataForm.professor.id
+                    } else if (this.dataForm.professor) {
+                        submitData.professor = this.dataForm.professor
+                    } else {
+                        submitData.professor = null
                     }
                     if (this.dataForm.id) {
                         this.$http.request(['sys_users_update', this.dataForm.id], submitData, false, true).then(({data}) => {
