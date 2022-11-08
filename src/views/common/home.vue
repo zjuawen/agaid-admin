@@ -163,33 +163,56 @@
 				</el-card>
 			</el-col>
 			<el-col :span="8">
-				<el-card class="box-card" :body-style="{'height': '380px'}">
+				<el-card class="box-card" :body-style="{'height': '380px', 'position':'relative'}">
 					<div slot="header" class="clearfix">
 					    <span>快捷入口</span>
 					</div>
-					<el-row :gutter="10" class="wl-margin-bottom-xs">
-						<el-col :span="12">
-							<div class="text-center pointer" @click="$router.push({name: 'news-add'})">
-								<icon-svg name="editor" class="text-36"></icon-svg>
-								<div class="">添加资讯</div>
-							</div>
-						</el-col>
-						<el-col :span="12">
-							<div class="text-center pointer" @click="$router.push({name: 'professor-add'})">
-								<i class="el-icon-user text-36"></i>
-								<div class="">添加专家</div>
-							</div>
-						</el-col>
-					</el-row>
-					<el-row :gutter="10" class="wl-margin-bottom-xs wl-margin-top-xl">
-						<el-col :span="12">
-							<div class="text-center pointer" @click="$router.push({name: 'bulletin-add'})">
-								<icon-svg name="tixing" class="text-36"></icon-svg>
-								<div class="">添加公告</div>
-							</div>
-						</el-col>
-						<el-col :span="12">&nbsp;</el-col>
-					</el-row>
+					<div class="w-full box-center">
+						<el-row :gutter="10" class="wl-margin-bottom-xs">
+							<el-col :span="12">
+								<div class="text-center pointer" @click="$router.push({name: 'news-add'})">
+									<icon-svg name="editor" class="text-36"></icon-svg>
+									<div class="">添加资讯</div>
+								</div>
+							</el-col>
+							<el-col :span="12">
+								<div class="text-center pointer" @click="$router.push({name: 'professor-add'})">
+									<i class="el-icon-user text-36"></i>
+									<div class="">添加专家</div>
+								</div>
+							</el-col>
+						</el-row>
+						<el-row :gutter="10" class="wl-margin-bottom-xs wl-margin-top-xl">
+							<el-col :span="12">
+								<div class="text-center pointer" @click="$router.push({name: 'bulletin-add'})">
+									<icon-svg name="tixing" class="text-36"></icon-svg>
+									<div class="">添加公告</div>
+								</div>
+							</el-col>
+							<el-col :span="12">&nbsp;</el-col>
+						</el-row>
+						<el-row :gutter="10" class="wl-margin-bottom-xs wl-margin-top-xl">
+							<el-col :span="12">
+								<div class="text-center pointer" @click="$router.push({name: 'article-list', params: { state: '0' }})">
+									<el-badge :value="aritcleAuditCount" class="item">
+										<icon-svg name="editor" class="text-36"></icon-svg>
+									</el-badge>
+									
+									<div class="">待审核贴吧</div>
+								</div>
+							</el-col>
+							<el-col :span="12">
+								<div class="text-center pointer" @click="$router.push({name: 'consult-list', params: { status: '0' }})">
+									<el-badge :value="consultAuditCount" class="item">
+										<icon-svg name="pinglun" class="text-36"></icon-svg>
+									</el-badge>
+									
+									<div class="">待审核评论</div>
+								</div>
+							</el-col>
+							<el-col :span="12">&nbsp;</el-col>
+						</el-row>
+					</div>
 				</el-card>
 			</el-col>
 		</el-row>
@@ -211,12 +234,14 @@
             	newsCount: 0,
             	articleList: [],
             	articleCount: 0,
+            	aritcleAuditCount: 0,
             	categoryList: [],
             	categoryCount: 0,
             	professorList: [],
             	professorCount: 0,
             	consultList: [],
             	consultCount: 0,
+            	consultAuditCount: 0,
             	questionCount: 0
 	      	}
 	    },
@@ -262,13 +287,20 @@
 	            })
 	            this.handleFetchCount('articles_count', params, (count) => {
 	                this.$set(this, 'articleCount', count)
-	                params['professor_null'] = false
-		            this.handleFetchCount('articles_count', params, (count) => {
-		                this.$set(this, 'questionCount', count)
-		            })
+	                
 	            })
+	            // 咨询
+	            params['professor_null'] = false
+	            this.handleFetchCount('articles_count', params, (count) => {
+	                this.$set(this, 'questionCount', count)
+	            })
+	            // 待审核
 
-
+	            delete params['professor_null']
+	            params['state'] = 0
+	            this.handleFetchCount('articles_count', params, (count) => {
+	                this.$set(this, 'aritcleAuditCount', count)
+	            })
 	    	},
 	    	handleFetchProfessor() {
 	    		let params = {_start: 0, _limit: 6,  _sort: 'updated_at:DESC' }
@@ -294,6 +326,10 @@
 	            })
 	            this.handleFetchCount('consults_count', params, (count) => {
 	                this.$set(this, 'consultCount', count)
+	                params['status'] = 0
+		            this.handleFetchCount('consults_count', params, (count) => {
+		                this.$set(this, 'consultAuditCount', count)
+		            })
 	            })
 	    	},
 	    	handleFetchCategory() {

@@ -15,7 +15,7 @@ export const base = {
       },
       dictKey: 'dict_',
       dictData: {},
-      authStatusCls: ['info', 'success', 'danger'],
+      authStatusCls: ['info', 'success', 'warning'],
       showMedia: false,
       mediaKey: '',
       mediaAccept: '',

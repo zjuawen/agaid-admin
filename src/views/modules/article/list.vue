@@ -34,13 +34,22 @@
             <el-form-item>
                 <el-button @click="getDataList(true)">查询</el-button>
                 <el-button type="primary" @click="$router.push({name: 'article-add'})">新增</el-button>
+                <el-button type="primary" @click="handleShowAuth('batch')">批量审核</el-button>
             </el-form-item>
         </el-form>
         <el-table
             :data="dataList"
             border
             v-loading="dataListLoading"
+            @selection-change="selectionChangeHandle"
             style="width: 100%;">
+            <el-table-column
+                type="selection"
+                header-align="center"
+                align="center"
+                :selectable="handleCanSelect"
+                width="50">
+            </el-table-column>
             <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
             <!-- <el-table-column prop="title" header-align="center" align="left" label="标题" :show-overflow-tooltip="true">
                 <template slot-scope="scope">
@@ -66,6 +75,11 @@
             <el-table-column prop="view_count" align="center" label="浏览" width="100" />
             <el-table-column prop="view_count" align="center" label="点赞" width="100" />
             <el-table-column prop="view_count" align="center" label="收藏" width="100" />
+            <el-table-column header-align="center" align="center" width="180" label="更新时间">
+                <template slot-scope="scope">
+                    {{handleDateView(scope.row.updated_at)}}
+                </template>
+            </el-table-column>
             <el-table-column header-align="center" align="center" width="180" label="创建时间">
                 <template slot-scope="scope">
                     {{handleDateView(scope.row.created_at)}}
@@ -73,11 +87,13 @@
             </el-table-column>
             <el-table-column fixed="right" header-align="center" align="center" width="160" label="操作">
                 <template slot-scope="scope">
-                    <el-button type="text" size="small" @click="$router.push({name: 'article-detail', query: {id: scope.row.id}})">详情</el-button>
-                    <el-button v-if="isAuth('article:auth') && scope.row.state==0 && !scope.row.is_delete" type="text" size="small" @click="handleShowAuth(scope.row)">审核</el-button>
-                    <!-- <el-button type="text" size="small" @click="$router.push({name: 'article-edit', query: {id: scope.row.id}})">修改</el-button> -->
-                    <el-button v-if="scope.row.is_delete" type="text" size="small" class="color-warning" @click="deleteHandle(scope.row, false)">恢复</el-button>
-                    <el-button v-else type="text" size="small" class="color-danger" @click="deleteHandle(scope.row, true)">删除</el-button>
+                    <div class="text-right">
+                        <el-button v-if="isAuth('article:auth') && scope.row.state==0 && !scope.row.is_delete" type="text" size="small" @click="handleShowAuth(scope.row)">审核</el-button>
+                        <el-button type="text" size="small" @click="$router.push({name: 'article-detail', query: {id: scope.row.id}})">详情</el-button>
+                        <!-- <el-button type="text" size="small" @click="$router.push({name: 'article-edit', query: {id: scope.row.id}})">修改</el-button> -->
+                        <el-button v-if="scope.row.is_delete" type="text" size="small" class="color-warning" @click="deleteHandle(scope.row, false)">恢复</el-button>
+                        <el-button v-else type="text" size="small" class="color-danger" @click="deleteHandle(scope.row, true)">删除</el-button>
+                    </div>
                 </template>
             </el-table-column>
         </el-table>
@@ -152,6 +168,9 @@ export default {
         })
     },
     activated () {
+        if (this.$route.params.state!=null) {
+            this.queryParams.state = this.$route.params.state
+        }
         this.getDataList()
     },
     methods: {
@@ -195,6 +214,9 @@ export default {
                 this.totalPage = count
             })
         },
+        handleCanSelect(row, index) {
+            return row.state == 0 && !row.is_delete
+        },
         // 每页数
         sizeChangeHandle (val) {
             this.queryParams.size = val
@@ -211,6 +233,10 @@ export default {
         },
         // 审核-显示
         handleShowAuth(item) {
+            if (item == 'batch' && (!this.dataListSelections || this.dataListSelections.length == 0)) {
+                this.$message.error('请选择要审核的记录')
+                return
+            }
             this.cachedRow = item
             this.authContent = ''
             this.showAuthForm = true
@@ -224,19 +250,45 @@ export default {
                 this.$message.error('不通过需要输入审批意见，请输入您的审批意见')
                 return
             }
-            let submitData = JSON.parse(JSON.stringify(this.cachedRow))
-            let _state = isPass ? 1 : 2
+
+            if (this.cachedRow == 'batch') {
+                this.dataListSelections.forEach((v, k) => {
+                    this.handleSubmitAuth(v.id, isPass, () => {
+                        if (k == (this.dataListSelections.length - 1)) {
+                            this.$message.success('操作成功')
+                            this.$set(this, 'showAuthForm', false)
+                            this.$set(this, 'authLoading', false)
+                            this.getDataList()
+                        }
+                    })
+                })
+            } else {
+                this.handleSubmitAuth(this.cachedRow.id, isPass, false)
+            }
+
+            
+        },
+        handleSubmitAuth(id, isPass, callback) {
+            let submitData = {
+                state: isPass ? 1 : 2,
+                auth_content: this.authContent
+            }
             this.authLoading = true
-            this.$http.request(['articles_update', submitData.id], {auth_content: this.authContent, state: _state}, false, true).then(({data}) => {
+            this.$http.request(['articles_update', id], submitData, false, true).then(({data}) => {
                 if (data && data.id) {
-                    this.$message.success('操作成功')
-                    this.$set(this, 'showAuthForm', false)
-                    this.getDataList()
+                    if (!callback) {
+                        this.$message.success('操作成功')
+                        this.$set(this, 'showAuthForm', false)
+                        this.getDataList()
+                    }
                 } else {
                     this.$message.error(data.msg)
                 }
             }).finally(() => {
-                this.$set(this, 'authLoading', false)
+                if (!callback) {
+                    this.$set(this, 'authLoading', false)
+                }
+                callback && callback()
             })
         },
         // 删除

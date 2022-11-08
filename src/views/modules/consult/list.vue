@@ -1,16 +1,15 @@
 <template>
     <div class="mod-user">
          <el-tabs v-model="activeName" type="card" @tab-click="getDataList(true)">
-            <el-tab-pane label="文章评论" name="consult">
-                
-            </el-tab-pane>
-            <el-tab-pane label="专家咨询" name="article">
-                
-            </el-tab-pane>
+            <el-tab-pane label="文章评论" name="consult"></el-tab-pane>
+            <el-tab-pane label="专家咨询" name="article"></el-tab-pane>
         </el-tabs>
         <el-form :inline="true" :model="queryParams" @keyup.enter.native="getDataList()">
             <el-form-item>
                 <el-input v-model="queryParams.content" placeholder="内容" clearable></el-input>
+            </el-form-item>
+            <el-form-item>
+                <selectStatus v-model="queryParams.status" keyName="auth_status" placeholder="审核状态" />
             </el-form-item>
             <el-form-item label="创建时间" class="wl-margin-bottom-xs">
                 <el-date-picker
@@ -32,15 +31,25 @@
             </el-form-item>
             <el-form-item>
                 <el-button @click="getDataList(true)">查询</el-button>
+                <el-button v-if="activeName=='consult'" type="primary" @click="handleShowAuth('batch')">批量审核</el-button>
             </el-form-item>
         </el-form>
         <el-table
             :data="dataList"
             border
             v-loading="dataListLoading"
+            @selection-change="selectionChangeHandle"
             style="width: 100%;">
+            <el-table-column
+                v-if="activeName=='consult'"
+                type="selection"
+                header-align="center"
+                align="center"
+                :selectable="handleCanSelect"
+                width="50">
+            </el-table-column>
             <el-table-column label="序号" type="index" width="50" align="center"></el-table-column>
-            <el-table-column prop="content" header-align="center" align="left" label="内容" :show-overflow-tooltip="true">
+            <el-table-column prop="content" align="left" label="内容" :show-overflow-tooltip="true">
                 <template slot-scope="scope">
                     {{activeName=='consult'?scope.row.content:scope.row.description}}
                 </template>
@@ -76,6 +85,7 @@
             </el-table-column>
         </el-table>
         <el-pagination
+            class="flex-main"
             @size-change="sizeChangeHandle"
             @current-change="currentChangeHandle"
             :current-page="queryParams.page"
@@ -84,7 +94,6 @@
             :total="totalPage"
             layout="total, sizes, prev, pager, next, jumper">
         </el-pagination>
-
         <!-- 审核 -->
         <el-dialog
             title="审核"
@@ -182,6 +191,7 @@ export default {
             queryParams: {
                 page: 1,
                 size: 10,
+                status: '',
                 content: '',
                 startTime: '',
                 endTime: ''
@@ -217,7 +227,10 @@ export default {
         })
     },
     activated () {
-        
+        if (this.$route.params.status!=null) {
+            this.queryParams.status = this.$route.params.status
+        }
+        // if (this.$route.params.status)
         this.getDataDict(['auth_status'], () => {
             this.$set(this, 'statusDict', this.getDictByClassName('auth_status'))
         })
@@ -226,7 +239,6 @@ export default {
     methods: {
         // 获取数据列表
         getDataList (isReload) {
-            console.log(this.userInfo)
             if (this.activeName == 'consult') {
                 this.handleFetchConsult(isReload)
             } else if (this.activeName == 'article') {
@@ -241,6 +253,9 @@ export default {
             let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, article_null: false,  _sort: 'id:DESC' }
             if (this.queryParams.content) {
                 params['content_contains'] = this.queryParams.content
+            }
+            if (this.queryParams.status!='') {
+                params['status'] = this.queryParams.status
             }
             if (this.queryParams.startTime && this.queryParams.endTime && this.queryParams.startTime >= this.queryParams.endTime) {
                 this.$message.error('开始时间应小于结束时间')
@@ -273,6 +288,9 @@ export default {
             if (this.queryParams.content) {
                 params['description_contains'] = this.queryParams.content
             }
+            if (this.queryParams.status!='') {
+                params['state'] = this.queryParams.status
+            }
             if (this.queryParams.startTime && this.queryParams.endTime && this.queryParams.startTime >= this.queryParams.endTime) {
                 this.$message.error('开始时间应小于结束时间')
                 return
@@ -294,6 +312,9 @@ export default {
             this.handleFetchCount('articles_list', params, (count) => {
                 this.totalPage = count
             })
+        },
+        handleCanSelect(row, index) {
+            return (row.status == 0)
         },
         // 每页数
         sizeChangeHandle (val) {
@@ -370,6 +391,10 @@ export default {
         },
         // 审核-显示
         handleShowAuth(item) {
+            if (item == 'batch' && (!this.dataListSelections || this.dataListSelections.length == 0)) {
+                this.$message.error('请选择要审核的记录')
+                return
+            }
             this.cachedRow = item
             this.authContent = ''
             this.showAuthForm = true
@@ -383,21 +408,42 @@ export default {
                 this.$message.error('不通过需要输入审批意见，请输入您的审批意见')
                 return
             }
+            if (this.cachedRow == 'batch') {
+                this.dataListSelections.forEach((v, k) => {
+                    this.handleSubmitAuth(v.id, isPass, () => {
+                        if (k == (this.dataListSelections.length - 1)) {
+                            this.$message.success('操作成功')
+                            this.$set(this, 'showAuthForm', false)
+                            this.$set(this, 'authLoading', false)
+                            this.getDataList()
+                        }
+                    })
+                })
+            } else {
+                this.handleSubmitAuth(this.cachedRow.id, isPass, false)
+            }
+        },
+        handleSubmitAuth(id, isPass, callback) {
             let submitData = {
                 status: isPass ? 1 : 2,
                 auth_content: this.authContent
             }
             this.authLoading = true
-            this.$http.request(['consults_update', this.cachedRow.id], submitData, false, true).then(({data}) => {
+            this.$http.request(['consults_update', id], submitData, false, true).then(({data}) => {
                 if (data && data.id) {
-                    this.$message.success('操作成功')
-                    this.$set(this, 'showAuthForm', false)
-                    this.getDataList()
+                    if (!callback) {
+                        this.$message.success('操作成功')
+                        this.$set(this, 'showAuthForm', false)
+                        this.getDataList()
+                    }
                 } else {
                     this.$message.error(data.msg)
                 }
             }).finally(() => {
-                this.$set(this, 'authLoading', false)
+                if (!callback) {
+                    this.$set(this, 'authLoading', false)
+                }
+                callback && callback()
             })
         }
     }
