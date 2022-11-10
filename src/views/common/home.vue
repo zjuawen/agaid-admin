@@ -51,13 +51,14 @@
 	  		</el-col>
 	  	</el-row>
 	  	<el-row :gutter="10" class="wl-margin-bottom-xs">
-	  		<el-col :span="16">
+	  		<el-col v-if="isAuth('news:list')||isAuth('article:list')||isAuth('professor:list')||isAuth('consult:list')" :span="16">
 			  	<el-card class="box-card" :body-style="{'height': '380px'}">
-			  		<div slot="header" class="clearfix">
-					    <span>最新</span>
+			  		<div slot="header" class="flex flex-ai-center w-full clearfix">
+					    <span class="flex-main">最新</span>
+					    <el-button type="text"  @click="handleToList">更多<i class="el-icon-arrow-right"></i></el-button>
 					</div>
-			  		<el-tabs tab-position="left">
-					    <el-tab-pane v-if="isAuth('news:list')" label="资讯">
+			  		<el-tabs v-model="activeTab" tab-position="left">
+					    <el-tab-pane v-if="isAuth('news:list')" name="news" label="资讯">
 					    	<el-table
 					            :data="newsList"
 					            style="width: 100%;">
@@ -82,11 +83,8 @@
 					            </el-table-column>
 					            </el-table-column>
 					        </el-table>
-					        <div class="text-right">
-					        	<el-button type="text"  @click="$router.push({name: 'news-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
-					        </div>
 					    </el-tab-pane>
-					    <el-tab-pane v-if="isAuth('article:list')" label="贴吧">
+					    <el-tab-pane v-if="isAuth('article:list')" name="article" label="贴吧">
 					    	<el-table
 					            :data="articleList"
 					            style="width: 100%;">
@@ -110,11 +108,8 @@
 					            </el-table-column>
 					            </el-table-column>
 					        </el-table>
-					        <div class="text-right">
-					        	<el-button type="text"  @click="$router.push({name: 'article-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
-					        </div>
 					    </el-tab-pane>
-					    <el-tab-pane v-if="isAuth('professor:list')" label="专家">
+					    <el-tab-pane v-if="isAuth('professor:list')" name="professor" label="专家">
 					    	<el-table
 					            :data="professorList"
 					            style="width: 100%;">
@@ -124,11 +119,8 @@
 					            <el-table-column prop="phone" align="center" width="140" label="联系电话" />
 					            <el-table-column prop="area" align="center" label="服务区域" />
 					        </el-table>
-					        <div class="text-right">
-					        	<el-button type="text"  @click="$router.push({name: 'professor-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
-					        </div>
 					    </el-tab-pane>
-					    <el-tab-pane v-if="isAuth('consult:list')" label="评论">
+					    <el-tab-pane v-if="isAuth('consult:list')" name="consult" label="评论">
 					    	<el-table
 					            :data="consultList"
 					            style="width: 100%;">
@@ -155,9 +147,6 @@
 					                </template>
 					            </el-table-column>
 					        </el-table>
-					        <div class="text-right">
-					        	<el-button type="text"  @click="$router.push({name: 'consult-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
-					        </div>
 					    </el-tab-pane>
 				  	</el-tabs>
 				</el-card>
@@ -231,6 +220,7 @@
 	    data () {
 	      	return {
             	newsList: [],
+            	activeTab: 'news',
             	newsCount: 0,
             	articleList: [],
             	articleCount: 0,
@@ -343,7 +333,10 @@
 	                // this.$set(this, 'categoryCount', count)
             		this.jumpNumber('categoryCount', 0, count)
 	            })
-	    	}			
+	    	},
+	    	handleToList() {
+	    		this.$router.push({name: this.activeTab+'-list'})
+	    	}
 	    }
 	}
 </script>

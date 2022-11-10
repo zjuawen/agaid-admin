@@ -1,8 +1,8 @@
 <template>
     <div class="mod-user">
          <el-tabs v-model="activeName" type="card" @tab-click="getDataList(true)">
-            <el-tab-pane label="文章评论" name="consult"></el-tab-pane>
-            <el-tab-pane label="专家咨询" name="article"></el-tab-pane>
+            <el-tab-pane v-if="isAuth('consult:consult')" label="文章评论" name="consult"></el-tab-pane>
+            <el-tab-pane v-if="isAuth('consult:article')" label="专家咨询" name="article"></el-tab-pane>
         </el-tabs>
         <el-form :inline="true" :model="queryParams" @keyup.enter.native="getDataList()">
             <el-form-item>
@@ -232,7 +232,7 @@ export default {
     mixins: [ base ],
     data () {
         return {
-            activeName: 'consult',
+            activeName: '',
             firstLoad: true,
             showAuthForm: false,
             showConsultDetail: false,
@@ -286,10 +286,16 @@ export default {
         })
     },
     activated () {
+        if (this.firstLoad) {
+            if (this.isAuth('consult:consult')) {
+                this.activeName = 'consult'
+            } else if (this.isAuth('consult:article')) {
+                this.activeName = 'article'
+            }
+        }
         if (this.$route.params.status!=null) {
             this.queryParams.status = this.$route.params.status
         }
-        // if (this.$route.params.status)
         this.getDataDict(['auth_status'], () => {
             this.$set(this, 'statusDict', this.getDictByClassName('auth_status'))
         })
