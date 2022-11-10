@@ -33,8 +33,8 @@
             </el-form-item>
             <el-form-item>
                 <el-button @click="getDataList(true)">查询</el-button>
-                <el-button type="primary" @click="$router.push({name: 'article-add'})">新增</el-button>
-                <el-button type="primary" @click="handleShowAuth('batch')">批量审核</el-button>
+                <el-button v-if="isAuth('article:edit')" type="primary" @click="$router.push({name: 'article-add'})">新增</el-button>
+                <el-button v-if="isAuth('article:auth')" type="primary" @click="handleShowAuth('batch')">批量审核</el-button>
             </el-form-item>
         </el-form>
         <el-table
@@ -63,18 +63,18 @@
             </el-table-column>
             <el-table-column prop="type" width="120" align="center" label="帖子类型">
                 <template slot-scope="scope">
-                    <el-tag size="mini" class="wl-margin-right-xs">{{transDict('article_type', scope.row.type)}}</el-tag>
+                    <el-tag size="mini" class="wl-margin-right-xs" :type="typeCls[scope.row.type]" >{{transDict('article_type', scope.row.type)}}</el-tag>
                 </template>
             </el-table-column>
-            <el-table-column prop="state" align="center" width="120" label="审核状态">
+            <el-table-column prop="state" align="center" width="120" label="状态">
                 <template slot-scope="scope">
                     <el-tag v-if="scope.row.is_delete" size="mini" type="danger" effect="dark">已删除</el-tag>
                     <el-tag v-else size="mini" :type="authStatusCls[scope.row.state]" effect="dark">{{transDict('auth_status', scope.row.state)}}</el-tag>
                 </template>
             </el-table-column>
             <el-table-column prop="view_count" align="center" label="浏览" width="100" />
-            <el-table-column prop="view_count" align="center" label="点赞" width="100" />
-            <el-table-column prop="view_count" align="center" label="收藏" width="100" />
+            <el-table-column prop="up_count" align="center" label="点赞" width="100" />
+            <el-table-column prop="collect_count" align="center" label="收藏" width="100" />
             <el-table-column header-align="center" align="center" width="180" label="更新时间">
                 <template slot-scope="scope">
                     {{handleDateView(scope.row.updated_at)}}
@@ -91,8 +91,10 @@
                         <el-button v-if="isAuth('article:auth') && scope.row.state==0 && !scope.row.is_delete" type="text" size="small" @click="handleShowAuth(scope.row)">审核</el-button>
                         <el-button type="text" size="small" @click="$router.push({name: 'article-detail', query: {id: scope.row.id}})">详情</el-button>
                         <!-- <el-button type="text" size="small" @click="$router.push({name: 'article-edit', query: {id: scope.row.id}})">修改</el-button> -->
-                        <el-button v-if="scope.row.is_delete" type="text" size="small" class="color-warning" @click="deleteHandle(scope.row, false)">恢复</el-button>
-                        <el-button v-else type="text" size="small" class="color-danger" @click="deleteHandle(scope.row, true)">删除</el-button>
+                        <template v-if="isAuth('article:edit')">
+                            <el-button v-if="scope.row.is_delete" type="text" size="small" class="color-warning" @click="deleteHandle(scope.row, false)">恢复</el-button>
+                            <el-button v-else type="text" size="small" class="color-danger" @click="deleteHandle(scope.row, true)">删除</el-button>
+                        </template>
                     </div>
                 </template>
             </el-table-column>
@@ -135,7 +137,7 @@ export default {
             showAuthForm: false,
             typeDict: [],
             authDict: [],
-            typeCls: [],
+            typeCls: ['', 'primary', 'warning'],
             queryParams: {
                 page: 1,
                 size: 10,

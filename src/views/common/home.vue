@@ -57,7 +57,7 @@
 					    <span>最新</span>
 					</div>
 			  		<el-tabs tab-position="left">
-					    <el-tab-pane label="资讯">
+					    <el-tab-pane v-if="isAuth('news:list')" label="资讯">
 					    	<el-table
 					            :data="newsList"
 					            style="width: 100%;">
@@ -86,7 +86,7 @@
 					        	<el-button type="text"  @click="$router.push({name: 'news-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
 					        </div>
 					    </el-tab-pane>
-					    <el-tab-pane label="贴吧">
+					    <el-tab-pane v-if="isAuth('article:list')" label="贴吧">
 					    	<el-table
 					            :data="articleList"
 					            style="width: 100%;">
@@ -114,7 +114,7 @@
 					        	<el-button type="text"  @click="$router.push({name: 'article-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
 					        </div>
 					    </el-tab-pane>
-					    <el-tab-pane label="专家">
+					    <el-tab-pane v-if="isAuth('professor:list')" label="专家">
 					    	<el-table
 					            :data="professorList"
 					            style="width: 100%;">
@@ -128,7 +128,7 @@
 					        	<el-button type="text"  @click="$router.push({name: 'professor-list'})">更多<i class="el-icon-arrow-right"></i></el-button>
 					        </div>
 					    </el-tab-pane>
-					    <el-tab-pane label="评论">
+					    <el-tab-pane v-if="isAuth('consult:list')" label="评论">
 					    	<el-table
 					            :data="consultList"
 					            style="width: 100%;">
@@ -170,13 +170,13 @@
 					<div class="w-full box-center">
 						<el-row :gutter="10" class="wl-margin-bottom-xs">
 							<el-col :span="12">
-								<div class="text-center pointer" @click="$router.push({name: 'news-add'})">
+								<div v-if="isAuth('news:edit')" class="text-center pointer" @click="$router.push({name: 'news-add'})">
 									<icon-svg name="editor" class="text-36"></icon-svg>
 									<div class="">添加资讯</div>
 								</div>
 							</el-col>
 							<el-col :span="12">
-								<div class="text-center pointer" @click="$router.push({name: 'professor-add'})">
+								<div v-if="isAuth('professor:edit')" class="text-center pointer" @click="$router.push({name: 'professor-add'})">
 									<i class="el-icon-user text-36"></i>
 									<div class="">添加专家</div>
 								</div>
@@ -184,7 +184,7 @@
 						</el-row>
 						<el-row :gutter="10" class="wl-margin-bottom-xs wl-margin-top-xl">
 							<el-col :span="12">
-								<div class="text-center pointer" @click="$router.push({name: 'bulletin-add'})">
+								<div v-if="isAuth('bulletin:edit')" class="text-center pointer" @click="$router.push({name: 'bulletin-add'})">
 									<icon-svg name="tixing" class="text-36"></icon-svg>
 									<div class="">添加公告</div>
 								</div>
@@ -193,7 +193,7 @@
 						</el-row>
 						<el-row :gutter="10" class="wl-margin-bottom-xs wl-margin-top-xl">
 							<el-col :span="12">
-								<div class="text-center pointer" @click="$router.push({name: 'article-list', params: { state: '0' }})">
+								<div v-if="isAuth('article:auth')" class="text-center pointer" @click="$router.push({name: 'article-list', params: { state: '0' }})">
 									<el-badge :value="aritcleAuditCount" class="item">
 										<icon-svg name="editor" class="text-36"></icon-svg>
 									</el-badge>
@@ -202,7 +202,7 @@
 								</div>
 							</el-col>
 							<el-col :span="12">
-								<div class="text-center pointer" @click="$router.push({name: 'consult-list', params: { status: '0' }})">
+								<div v-if="isAuth('consult:auth')" class="text-center pointer" @click="$router.push({name: 'consult-list', params: { status: '0' }})">
 									<el-badge :value="consultAuditCount" class="item">
 										<icon-svg name="pinglun" class="text-36"></icon-svg>
 									</el-badge>
@@ -273,7 +273,8 @@
 	                }
 	            })
 	            this.handleFetchCount('atnews_count', params, (count) => {
-	                this.$set(this, 'newsCount', count)
+	                // this.$set(this, 'newsCount', count)
+            		this.jumpNumber('newsCount', 0, count)
 	            })
 	    	},
 	    	handleFetchArticle() {
@@ -286,13 +287,15 @@
 	                }
 	            })
 	            this.handleFetchCount('articles_count', params, (count) => {
-	                this.$set(this, 'articleCount', count)
+	                // this.$set(this, 'articleCount', count)
+            		this.jumpNumber('articleCount', 0, count)
 	                
 	            })
 	            // 咨询
 	            params['professor_null'] = false
 	            this.handleFetchCount('articles_count', params, (count) => {
-	                this.$set(this, 'questionCount', count)
+	                // this.$set(this, 'questionCount', count)
+            		this.jumpNumber('questionCount', 0, count)
 	            })
 	            // 待审核
 
@@ -312,7 +315,8 @@
 	                }
 	            })
 	            this.handleFetchCount('professors_count', params, (count) => {
-	                this.$set(this, 'professorCount', count)
+	                // this.$set(this, 'professorCount', count)
+            		this.jumpNumber('professorCount', 0, count)
 	            })
 	    	},
 	    	handleFetchConsult() {
@@ -325,7 +329,8 @@
 	                }
 	            })
 	            this.handleFetchCount('consults_count', params, (count) => {
-	                this.$set(this, 'consultCount', count)
+	                // this.$set(this, 'consultCount', count)
+            		this.jumpNumber('consultCount', 0, count)
 	                params['status'] = 0
 		            this.handleFetchCount('consults_count', params, (count) => {
 		                this.$set(this, 'consultAuditCount', count)
@@ -335,9 +340,10 @@
 	    	handleFetchCategory() {
 	    		let params = {_start: 0, _limit: 6, _sort: 'updated_at:DESC' }
 	            this.handleFetchCount('category_count', params, (count) => {
-	                this.$set(this, 'categoryCount', count)
+	                // this.$set(this, 'categoryCount', count)
+            		this.jumpNumber('categoryCount', 0, count)
 	            })
-	    	}
+	    	}			
 	    }
 	}
 </script>

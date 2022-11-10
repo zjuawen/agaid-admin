@@ -29,7 +29,7 @@
                 <el-col :span="8">
                     <el-card class="wl-margin-bottom-sm">
                         <div class="flex flex-ai-center">
-                            <el-button v-if="!loading&&dataForm.published_at" class="flex-main" type="primary" @click="handlePublished(false)">取消发布</el-button>
+                            <el-button v-if="isAuth('news:publish')&&!loading&&dataForm.published_at" class="flex-main" type="primary" @click="handlePublished(false)">取消发布</el-button>
                             <el-button v-else-if="!loading" class="flex-main" type="primary" :disabled="dataForm.id==0" @click="handlePublished(true)">发布</el-button>
                             <el-button class="flex-main" type="success" @click="dataFormSubmit">保存</el-button>
                         </div>
@@ -88,11 +88,10 @@
                         </div>
                         <div class="flex flex-ai-center">
                             <div class="flex-main">作者</div>
-                            <div>{{dataForm.author.username||'-'}}</div>
+                            <div>{{dataForm.author?(dataForm.author.username||'-'):'-'}}</div>
                         </div>
                     </el-card>
-                </el-col>
-                
+                </el-col>   
             </el-form>
         </el-row>
         <media :visible.sync="showMedia" :accept.sync="mediaAccept" @select="handleMediaCallback"></media>

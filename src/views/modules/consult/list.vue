@@ -31,7 +31,7 @@
             </el-form-item>
             <el-form-item>
                 <el-button @click="getDataList(true)">查询</el-button>
-                <el-button v-if="activeName=='consult'" type="primary" @click="handleShowAuth('batch')">批量审核</el-button>
+                <el-button v-if="activeName=='consult'&&isAuth('consult:auth')" type="primary" @click="handleShowAuth('batch')">批量审核</el-button>
             </el-form-item>
         </el-form>
         <el-table
@@ -94,6 +94,7 @@
             :total="totalPage"
             layout="total, sizes, prev, pager, next, jumper">
         </el-pagination>
+        
         <!-- 审核 -->
         <el-dialog
             title="审核"
@@ -109,28 +110,77 @@
                 <el-button type="primary" :loading="authLoading" @click="handleDoAuth(true)">通过</el-button>
             </span>
         </el-dialog>
-
         <!-- showDetail Consult -->
-        <el-drawer :visible.sync="showConsultDetail" title="详情" direction="rtl" size="800px" custom-class="user-drawer">
-            <div class="flex flex-col h-full wl-padding-bottom-sm wl-padding-horizontal-sm" v-loading="replyLoading">
-                <el-card v-if="cachedRow.article&&cachedRow.article.id" class="box-border-none wl-margin-top-xs" shadow="never">
-                    <div class="text-h3 flex flex-ai-center pointer" @click="showDetail=false;$router.push({name: 'article-detail', query: {id: cachedRow.article.id}})">
-                        <i class="el-icon-document color-gray"></i>
-                        <div class="flex-main text-ellipsis">&nbsp;{{cachedRow.article.description||''}}&nbsp;</div>
-                        <i class="el-icon-arrow-right color-gray"></i>
+        <el-drawer :visible.sync="showConsultDetail" title="详情" direction="rtl" size="1000px" custom-class="user-drawer">
+            <div class="flex h-full">
+                <div class="flex-main wl-padding-horizontal-sm">
+                    <div class="text-bold text-center text-h3">
+                        {{cachedArticle.description}}
                     </div>
-                </el-card>
-                <div class="flex-main wl-padding-vertical-sm wl-padding-right-sm relative" style="overflow-y: auto;">
-                    <el-timeline v-if="replyList&&replyList.length>0">
-                        <el-timeline-item v-for="(item, index) in replyList" :key="index" size="normal" color="#0bbd87" placement="top" :timestamp="(item.customer?item.customer.nickname+' · ':'')+handleDateView(item.created_at)">
-                            <el-card shadow="never">
-                                <h4 class="text-h4 text-normal"><el-tag :type="authStatusCls[item.status]" size="mini">{{transDict('auth_status', item.status)}}</el-tag> {{ item.content}}</h4>
-                            </el-card>
-                            <!-- <div class="text-h4">{{ item.reply_content}}</div> -->
-                        </el-timeline-item>
-                    </el-timeline>
-                    <div v-else class="box-center">
-                        <div class="color-info text-h3">~还没有评论</div>
+                    <div class="wl-margin-top-xs text-h4 color-gray text-center">
+                        {{cachedArticle.customer&&cachedArticle.customer.nickname||'-'}} · {{handleDateView(cachedArticle.created_at)||'-'}}
+                    </div>
+                    <div class="wl-margin-top-sm text-center">
+                        {{transDict('article_type', cachedArticle.type)}}
+                        <el-tooltip 
+                            v-if="cachedArticle.type==2&&cachedArticle.professor&&cachedArticle.professor.id" 
+                            effect="dark"
+                            placement="right-start">
+                            <div slot="content">
+                                <div>服务区域：{{cachedArticle.professor.area}}</div>
+                                <div>专家介绍：{{cachedArticle.professor.description}}</div>
+                            </div>
+                            <el-tag size="mini" type="primary" effect="dark" class="wl-margin-left-xs">{{cachedArticle.professor.name}}</el-tag>
+                        </el-tooltip>
+                        <el-tag v-if="cachedArticle.is_delete" size="mini" type="danger" effect="dark">已删除</el-tag>
+                        <template v-else>
+                            <el-tooltip v-if="cachedArticle.state==2" class="item" effect="dark" :content="cachedArticle.auth_content" placement="top-start">
+                                <el-tag size="mini" :type="authStatusCls[cachedArticle.state]" effect="dark">{{transDict('auth_status', cachedArticle.state)}}</el-tag>
+                            </el-tooltip>
+                            <el-tag v-else size="mini" :type="authStatusCls[cachedArticle.state]" effect="dark">{{transDict('auth_status', cachedArticle.state)}}</el-tag>
+                        </template>
+                    </div>
+                    <div v-if="cachedArticle.images&&cachedArticle.images.length>0" class="flex flex-ai-end wl-margin-top-xs">
+                         <el-image v-for="file in cachedArticle.images" class="wl-margin-right-xs box-radius" style="width: 80px; height: 80px" fit="cover" :src="file.url" :preview-src-list="imagePreviewList"></el-image>
+                    </div>
+                    <div v-if="cachedArticle.videos&&cachedArticle.videos.length>0" class="flex flex-ai-end wl-margin-top-xs">
+                        <video v-for="file in cachedArticle.videos" class="wl-margin-right-xs video-file-box" style="width: 80px; height: 80px" :ref="'video_'+file.id" :src="file.url" />
+                    </div>
+                    <div class="flex flex-ai-center wl-margin-top-sm">
+                        <div class="flex-main text-center">
+                            <span class="text-h3">{{cachedArticle.view_count||0}}</span>
+                            <div class="wl-margin-top-xs">浏览</div>
+                        </div>
+                        <div class="flex-main text-center">
+                            <span class="text-h3">{{cachedArticle.up_count||0}}</span>
+                            <div class="wl-margin-top-xs">点赞</div>
+                        </div>
+                        <div class="flex-main text-center">
+                            <span class="text-h3">{{cachedArticle.collect_count||0}}</span>
+                            <div class="wl-margin-top-xs">收藏</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="width: 560px;" class="flex flex-col h-full wl-padding-bottom-sm wl-padding-horizontal-sm" v-loading="replyLoading">
+                    <!-- <el-card v-if="cachedRow.article&&cachedRow.article.id" class="box-border-none wl-margin-top-xs" shadow="never">
+                        <div class="text-h3 flex flex-ai-center pointer" @click="showDetail=false;$router.push({name: 'article-detail', query: {id: cachedRow.article.id}})">
+                            <i class="el-icon-document color-gray"></i>
+                            <div class="flex-main text-ellipsis">&nbsp;{{cachedRow.article.description||''}}&nbsp;</div>
+                            <i class="el-icon-arrow-right color-gray"></i>
+                        </div>
+                    </el-card> -->
+                    <div class="flex-main wl-padding-vertical-sm wl-padding-right-sm relative" style="overflow-y: auto;">
+                        <el-timeline v-if="replyList&&replyList.length>0">
+                            <el-timeline-item v-for="(item, index) in replyList" :key="index" size="normal" color="#0bbd87" placement="top" :timestamp="(item.customer?item.customer.nickname+' · ':'')+handleDateView(item.created_at)">
+                                <el-card shadow="never">
+                                    <h4 class="text-h4 text-normal"><el-tag :type="authStatusCls[item.status]" size="mini">{{transDict('auth_status', item.status)}}</el-tag> {{ item.content}}</h4>
+                                </el-card>
+                                <!-- <div class="text-h4">{{ item.reply_content}}</div> -->
+                            </el-timeline-item>
+                        </el-timeline>
+                        <div v-else class="box-center">
+                            <div class="color-info text-h3">~还没有评论</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -201,6 +251,7 @@ export default {
             dataListLoading: false,
             dataListSelections: [],
             cachedRow: {},
+            cachedArticle: {},
             authLoading: false,
             authContent: '',
             replyType: null,
@@ -219,9 +270,17 @@ export default {
         },
         canReply() {
             return this.isAuth('consult:reply') && this.cachedRow && this.cachedRow.professor && this.cachedRow.professor.id == this.userInfo.professor && this.cachedRow.state==1
+        },
+        imagePreviewList() {
+            let items = []
+            if (this.cachedArticle && this.cachedArticle.images && this.cachedArticle.images.length > 0) {
+                items = this.cachedArticle.images.map(v => { return v.url })
+            }
+            return items
         }
     },
     created () {
+        this.getDataDict(['article_type', 'auth_status'], () => {})
         this.$nextTick(() => {
             this.firstLoad = false
         })
@@ -346,6 +405,7 @@ export default {
                 if (this.replyType) {
                     params['article'] = item.article.id
                     this.handleFetchReply(params)
+                    this.handleFetchArticleInfo(item.article.id)
                 } else {
                     this.$set(this, 'replyLoading', false)
                     // params['parent'] = item.parent?item.parent:item.id
@@ -364,6 +424,15 @@ export default {
                 this.dataListLoading = false
             }).finally(() => {
                 this.$set(this, 'replyLoading', false)
+            })
+        },
+        handleFetchArticleInfo(id) {
+            this.$http.request(['articles_info', id], {}, false, true).then(({data}) => {
+                if (data) {
+                    this.cachedArticle = data
+                } else {
+                    this.cachedArticle = {}
+                }
             })
         },
         // 回复

@@ -30,6 +30,10 @@ export default {
             type: String,
             default: '1'
         },
+        level: {
+            type: Number,
+            default: 0
+        },
         value: {
             type: String,
             default: ''
@@ -90,8 +94,12 @@ export default {
                 this.categoryTree = []
                 return
             }
+            let params = {type: this.type}
+            if (this.level && this.level > 0) {
+                params['level_lte'] = this.level
+            }
             this.treeLoading = true
-            this.$http.request('category_list', {type: this.type}, false, true).then(({data}) => {
+            this.$http.request('category_list', params, false, true).then(({data}) => {
                 if (data && data.length > 0) {
                     data.forEach(v => {
                         v.parentId = (v.parent&&v.parent.id) ? v.parent.id : 0
@@ -106,10 +114,10 @@ export default {
                 this.$set(this, 'treeLoading', false)
             })
         },
-        handleChange(val) {
-            let cate = this.categoryList.find(item => {return item.id == val})
-            this.$emit('change', cate)
-        },
+        // handleChange(val) {
+        //     let cate = this.categoryList.find(item => {return item.id == val})
+        //     this.$emit('change', cate)
+        // },
         handleChangeNode(node, isChecked, children) {
             this.selValue = node.id
             this.$emit('change', node)
@@ -117,7 +125,7 @@ export default {
         },
         handleClear() {
             this.selValue = ''
-            this.$emit('change', null)
+            this.$emit('change', {})
         }
     }
 }

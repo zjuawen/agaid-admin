@@ -5,7 +5,7 @@
                 <el-col class="flex-main">
                     <el-card>
                         <div slot="header" class="clearfix">
-                            <div class="text-bold text-center">{{dataForm.title}}</div>
+                            <div class="text-bold text-center">{{dataForm.description}}</div>
                         </div>
                         <el-form-item label="帖子状态：">
                             <el-tag v-if="dataForm.is_delete" size="mini" type="danger" effect="dark">已删除</el-tag>
@@ -29,7 +29,7 @@
                                 <el-tag size="mini" type="primary" effect="dark" class="wl-margin-left-xs">{{dataForm.professor.name}}</el-tag>
                             </el-tooltip>
                         </el-form-item>
-                        <el-form-item label="帖子描述：">{{dataForm.description}}</el-form-item>
+                        <!-- <el-form-item label="帖子描述：">{{dataForm.description}}</el-form-item> -->
                         <el-form-item label="帖子图片：">
                             <div v-if="dataForm.images&&dataForm.images.length>0" class="flex flex-ai-end">
                                  <el-image v-for="file in dataForm.images" class="wl-margin-right-xs box-radius" style="width: 60px; height: 60px" fit="cover" :src="file.url" :preview-src-list="imagePreviewList"></el-image>

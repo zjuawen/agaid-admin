@@ -1,6 +1,7 @@
 <template>
     <el-dialog
         z-index="2001"
+        width="30%"
         :title="!dataForm.id ? '新增' : '修改'"
         :close-on-click-modal="false"
         :visible.sync="visible">
@@ -9,7 +10,7 @@
                 <el-input v-model="dataForm.name" placeholder="品种名称"></el-input>
             </el-form-item>
             <el-form-item label="父品种" prop="parent">
-                <categories ref="categories" placeholder="父品种" v-model="dataForm.parent" type="1" />
+                <categories ref="categories" placeholder="父品种" v-model="dataForm.parent" type="1" :level="2" @change.user="handleChangeParent" />
             </el-form-item>
             <el-form-item label="缩略图" prop="thumb">
                 <div class="flex flex-ai-end">
@@ -59,6 +60,7 @@ export default {
             mediaAccept: '',
             dataForm: {
                 type: 1,
+                level: 1,
                 name: '',
                 slug: '',
                 parent:'',
@@ -83,10 +85,24 @@ export default {
                 if (this.dataForm.id) {
                     // 修改
                     this.$http.request(['category_info', this.dataForm.id]).then(({data}) => {
+                        if (data.parent) {
+                            data.parent = data.parent.id + ''
+                        }
                         this.dataForm = data
                     })
                 }
             })
+        },
+        handleChangeParent(node) {
+            if (node && node.id) {
+                if (!node.parent) {
+                    this.dataForm.level = 2
+                } else {
+                    this.dataForm.level = 3
+                }
+            } else {
+                this.dataForm.level = 1                
+            }
         },
         handleShowMedia(key, accept) {
             this.mediaKey = key

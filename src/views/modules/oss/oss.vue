@@ -42,7 +42,11 @@
 				</el-col>
 			</el-row>
 		</el-checkbox-group>
+		<div v-if="isEmpty" class="color-gray text-center wl-padding-xl">
+			还没有媒体信息~
+		</div>
         <el-pagination
+        	v-else
             @size-change="sizeChangeHandle"
             @current-change="currentChangeHandle"
             :current-page="queryParams.page"
@@ -83,6 +87,11 @@ export default {
 	components: {
 	  	Config,
 	  	Upload
+	},
+	computed: {
+        isEmpty() {
+            return (!this.dataListLoading&&(!this.dataList || this.dataList.length==0))
+        },
 	},
 	activated () {
 	  	this.handleFetchImage()

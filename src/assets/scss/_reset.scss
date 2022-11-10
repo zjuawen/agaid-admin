@@ -128,3 +128,12 @@
 		border: none;
 	}
 }
+
+.detail-dialog {
+	height: 90vh;
+	margin-top: 5vh !important;
+	.el-dialog__body {
+		flex: 1;
+		overflow-y: auto;
+	}
+}

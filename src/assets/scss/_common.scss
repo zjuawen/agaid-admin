@@ -32,6 +32,7 @@
 .flow-y-auto { overflow-y: auto;}
 .required::before { content: '*'; color: #F56C6C; margin-right: 4px;}
 .is_delete { text-decoration-line: line-through;color: #F56C6C; }
+.avatar { width: 40px;height: 40px; border-radius: 50%;object-fit: cover; }
 
 .w-full { width: 100%;}
 .w-full-i { width: 100% !important;}

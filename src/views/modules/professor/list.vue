@@ -24,7 +24,7 @@
             </el-form-item>
             <el-form-item>
                 <el-button @click="getDataList(true)">查询</el-button>
-                <el-button type="primary" @click="$router.push({name: 'professor-add'})">新增</el-button>
+                <el-button v-if="isAuth('professor:edit')" type="primary" @click="$router.push({name: 'professor-add'})">新增</el-button>
             </el-form-item>
         </el-form>
         <el-table
@@ -56,8 +56,9 @@
             </el-table-column>
             <el-table-column fixed="right" header-align="center" align="center" width="160" label="操作">
                 <template slot-scope="scope">
-                    <el-button type="text" size="small" @click="$router.push({name: 'professor-edit', query: {id: scope.row.id}})">修改</el-button>
-                    <el-button type="text" size="small" class="color-danger" @click="deleteHandle(scope.row)">删除</el-button>
+                    <el-button type="text" size="small" @click="handleShowDetail(scope.row)">详情</el-button>
+                    <el-button v-if="isAuth('professor:edit')" type="text" size="small" @click="$router.push({name: 'professor-edit', query: {id: scope.row.id}})">修改</el-button>
+                    <el-button v-if="isAuth('professor:edit')" type="text" size="small" class="color-danger" @click="deleteHandle(scope.row)">删除</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -70,16 +71,20 @@
             :total="totalPage"
             layout="total, sizes, prev, pager, next, jumper">
         </el-pagination>
+
+        <ProfessorDetail v-if="showDetail" ref="professorDetail" />
     </div>
 </template>
 
 <script>
+import ProfessorDetail from './detail'
 import { base } from '@/mixins/base'
 export default {
     mixins: [ base ],
     data () {
         return {
             firstLoad: true,
+            showDetail: false,
             queryParams: {
                 page: 1,
                 size: 10,
@@ -95,6 +100,7 @@ export default {
         }
     },
     components: {
+        ProfessorDetail
     },
     created () {
         this.$nextTick(() => {
@@ -149,6 +155,13 @@ export default {
         // 多选
         selectionChangeHandle (val) {
             this.dataListSelections = val
+        },
+        // 详情
+        handleShowDetail(row) {
+            this.showDetail = true
+            this.$nextTick(() => {
+                this.$refs.professorDetail.init(row.id)
+            })
         },
         // 删除
         deleteHandle (row) {

@@ -36,7 +36,7 @@
             </el-form-item>
             <el-form-item>
                 <el-button @click="getDataList(true)">查询</el-button>
-                <el-button type="primary" @click="$router.push({name: 'news-add'})">新增</el-button>
+                <el-button v-if="isAuth('news:edit')" type="primary" @click="$router.push({name: 'news-add'})">新增</el-button>
             </el-form-item>
         </el-form>
         <el-table
@@ -58,13 +58,15 @@
                     <el-tag v-else size="mini" type="success" effect="dark">已发布</el-tag>
                 </template>
             </el-table-column>
-            <el-table-column prop="is_home" width="100" align="center" label="置顶">
+            <!-- <el-table-column prop="is_home" width="100" align="center" label="置顶">
                 <template slot-scope="scope">
                     <i v-if="scope.row.is_top" class="fa fa-check text-18 color-primary"></i>
                     <i v-else class="fa fa-times text-20 color-gray"></i>
                 </template>
-            </el-table-column>
-            <el-table-column prop="up_count" width="100" align="center" label="点赞数" />
+            </el-table-column> -->
+            <el-table-column prop="view_count" align="center" label="浏览" width="100" />
+            <el-table-column prop="up_count" align="center" label="点赞" width="100" />
+            <el-table-column prop="collect_count" align="center" label="收藏" width="100" />
             <el-table-column header-align="center" align="center" width="200" label="更新时间">
                 <template slot-scope="scope">
                     {{handleDateView(scope.row.updated_at)}}
@@ -77,11 +79,12 @@
             </el-table-column>
             <el-table-column fixed="right" header-align="center" align="center" width="200" label="操作">
                 <template slot-scope="scope">
-                    <el-button v-if="!scope.row.published_at" type="text" size="small" @click="handlePublished(scope.row.id)">发布</el-button>
-                    <el-button v-if="!scope.row.is_top" type="text" size="small" @click="handleSetTop(scope.row.id, true)">置顶</el-button>
-                    <el-button v-else type="text" size="small" @click="handleSetTop(scope.row.id, false)">取消置顶</el-button>
-                    <el-button type="text" size="small" @click="$router.push({name: 'news-edit', query: {id: scope.row.id}})">修改</el-button>
-                    <el-button type="text" size="small" class="color-danger" @click="deleteHandle(scope.row)">删除</el-button>
+                    <el-button type="text" size="small" @click="handleShowDetail(scope.row)">详情</el-button>
+                    <el-button v-if="isAuth('news:publish')&&!scope.row.published_at" type="text" size="small" @click="handlePublished(scope.row.id)">发布</el-button>
+                    <!-- <el-button v-if="!scope.row.is_top" type="text" size="small" @click="handleSetTop(scope.row.id, true)">置顶</el-button>
+                    <el-button v-else type="text" size="small" @click="handleSetTop(scope.row.id, false)">取消置顶</el-button> -->
+                    <el-button v-if="isAuth('news:edit')" type="text" size="small" @click="$router.push({name: 'news-edit', query: {id: scope.row.id}})">修改</el-button>
+                    <el-button v-if="isAuth('news:edit')" type="text" size="small" class="color-danger" @click="deleteHandle(scope.row)">删除</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -94,16 +97,20 @@
             :total="totalPage"
             layout="total, sizes, prev, pager, next, jumper">
         </el-pagination>
+
+        <NewsDetail v-if="showDetail" ref="newsDetail" />
     </div>
 </template>
 
 <script>
+import NewsDetail from './detail'
 import { base } from '@/mixins/base'
 export default {
     mixins: [ base ],
     data () {
         return {
             firstLoad: true,
+            showDetail: false,
             typeDict: [],
             queryParams: {
                 page: 1,
@@ -122,6 +129,7 @@ export default {
         }
     },
     components: {
+        NewsDetail
     },
     created () {
         this.getDataDict(['news_type'], () => {
@@ -187,6 +195,13 @@ export default {
         // 多选
         selectionChangeHandle (val) {
             this.dataListSelections = val
+        },
+        // 详情
+        handleShowDetail(row) {
+            this.showDetail = true
+            this.$nextTick(() => {
+                this.$refs.newsDetail.init(row.id)
+            })
         },
         // 发布
         handlePublished(id) {

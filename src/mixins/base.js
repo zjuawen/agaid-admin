@@ -64,7 +64,6 @@ export const base = {
         let key = isarray ? val : [val]
 
         this.$http.request('dict_list', { type_in: key }, false).then(({data}) => {
-            console.log(data)
             if (data) {
                 this.dictData = this.dictClassify(data, key)
                 callback && callback()
@@ -171,6 +170,49 @@ export const base = {
       }
       let content = text.replace(/\n\n/g,'<br/>')
       return content
+    },
+    jumpNumber(key, start, end, time=50) {
+      this[key] = start
+      let endNum = end
+      let lastNum = ''  //小数
+      let digit = 0 //小数位数
+      let step = 0  //累加步长
+      const len = parseInt(end).toString().length
+        //判断是小数
+        if(parseInt(end) !== end) {
+            endNum = parseInt(end)
+            lastNum = end.toString().split('.')[1]
+            digit = lastNum.length
+        }
+        const getRandomNum = function (len) {
+        let point = ''
+        for(let i = 1; i <= len; i++) {
+          point = point + parseInt(Math.random() * 10)
+        }
+        return point
+      }
+        const timer = setInterval(() => {
+            if(this[key] < (endNum - step)) {
+                step++
+                //小数
+                let point = getRandomNum(digit)
+                //数据过大，后面几位数随机跳动
+                if(len >= 6) {
+                  let bigNumber = getRandomNum(len - 3)
+                  const leng = parseInt(start).toString().length
+                  const length = leng - bigNumber.length
+                  //截取随机数前面的数
+                  const cur = length <= 0 ? parseInt(start) : parseInt(start.toString().slice(0, length))
+                  start = cur + step + bigNumber + '.' + point
+                } else {
+                  start = parseInt(start) + step + '.' + point
+                }
+                this[key] = parseFloat(start)
+            } else {
+                clearInterval(timer)
+                this[key] = end
+            }
+        }, time)
     }
   }
 }
