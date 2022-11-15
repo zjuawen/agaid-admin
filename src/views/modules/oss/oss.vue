@@ -19,9 +19,9 @@
 				<el-col :span="4" v-for="item in dataList">
 					<div class="sel-img-item">
 						<div class="relative">
-							<img v-if="item.mime.indexOf('image') > -1" class="sel-img-img pointer" :src="item.url" @click="handleSelect(item)" />
+							<img v-if="item.mime.indexOf('image') > -1" class="sel-img-img pointer" :src="attachmentPath+item.id" @click="handleSelect(item)" />
 							<div v-else-if="item.mime.indexOf('video') > -1" class="sel-img-img relative sel-img-noview pointer">
-								<video style="width: 100%;height: 100%;" :src="item.url" controls="controls">your browser does not support the video tag</video>
+								<video style="width: 100%;height: 100%;" :src="attachmentPath+item.id" controls="controls">your browser does not support the video tag</video>
 							</div>
 							<div v-else class="sel-img-img relative sel-img-noview pointer" @click="handleSelect(item)">
 								<span class="box-center no-desc">无可用预览</span>

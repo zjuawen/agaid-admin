@@ -42,8 +42,8 @@
                         class="box-round"
                         style="width: 50px; height: 50px"
                         fit="cover"
-                        :src="scope.row.image.url" 
-                        :preview-src-list="[scope.row.image.url]" />
+                        :src="attachmentPath+scope.row.image.id" 
+                        :preview-src-list="[attachmentPath+scope.row.image.id]" />
                     <span v-else>无</span>
                 </template>
             </el-table-column>

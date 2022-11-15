@@ -35,6 +35,34 @@
                     </el-option>
                 </el-select>
             </el-form-item>
+            <el-form-item label="关联用户">
+                <el-select
+                    class="w-full"
+                    v-model="dataForm.customer"
+                    filterable
+                    remote
+                    clearable
+                    reserve-keyword
+                    placeholder="输入昵称搜索并选择微信小程序用户"
+                    :remote-method="handleFetchCustomer"
+                    :loading="customerLoading">
+                    <el-option
+                        v-for="item in customerList"
+                        :key="item.id"
+                        :label="item.nickname"
+                        :value="item.id">
+                        <div class="flex flex-ai-center">
+                            <el-image 
+                                v-if="item.avatar"
+                                class="box-round wl-margin-right-sm"
+                                style="float: left;width: 30px; height: 30px"
+                                fit="cover"
+                                :src="item.avatar" />
+                            <div class="flex-main text-h4">{{item.nickname}}</div>
+                        </div>
+                    </el-option>
+                </el-select>
+            </el-form-item>
             <!-- <el-form-item label="手机号" prop="mobile">
                 <el-input v-model="dataForm.mobile" placeholder="手机号"></el-input>
             </el-form-item> -->
@@ -95,6 +123,8 @@ export default {
             visible: false,
             professorLoading: false,
             professorList: [],
+            customerLoading: false,
+            customerList: [],
             roleList: [],
             dataForm: {
                 id: 0,
@@ -105,6 +135,7 @@ export default {
                 email: '',
                 menuRole: null,
                 professor: null,
+                customer: null,
                 blocked: 0
             },
             dataRule: {
@@ -135,6 +166,7 @@ export default {
         init (id) {
             this.dataForm.id = id || 0
             this.handleFetchProfessor('')
+            this.handleFetchCustomer('')
             this.$http.request('sys_role_list', {}, false, true).then(({data}) => {
                 this.roleList = data || []
             }).then(() => {
@@ -150,12 +182,18 @@ export default {
                             this.dataForm.email = data.email
                             this.dataForm.menuRole = data.menuRole.id
                             this.dataForm.blocked = data.blocked ? 1 : 0
+                            if (data.professor && data.professor.id) {
+                                this.dataForm.professor = data.professor.id
+                            }
+                            if (data.customer && data.customer.id) {
+                                this.dataForm.customer = data.customer.id
+                            }
                         }
                     })
                 }
             })
         },
-        // 获取文章
+        // 获取专家
         handleFetchProfessor(keyword) {
             this.professorLoading = true
             let params = { state: 1, _start: 0, _limit: 20 }
@@ -170,6 +208,23 @@ export default {
                 }
             }).finally(() => {
                 this.$set(this, 'professorLoading', false)
+            })
+        },
+        // 获取小程序用户
+        handleFetchCustomer(keyword) {
+            this.customerLoading = true
+            let params = { _start: 0, _limit: 20 }
+            if (keyword) {
+                params['nickname_contains'] = keyword
+            }
+            this.$http.request('customers_list', params, false, true).then(({data}) => {
+                if (data && data.length > 0) {
+                    this.customerList = data
+                } else {
+                    this.customerList = []
+                }
+            }).finally(() => {
+                this.$set(this, 'customerLoading', false)
             })
         },
         // 表单提交
@@ -190,6 +245,13 @@ export default {
                         submitData.professor = this.dataForm.professor
                     } else {
                         submitData.professor = null
+                    }
+                    if (this.dataForm.customer && this.dataForm.customer.id) {
+                        submitData.customer = this.dataForm.customer.id
+                    } else if (this.dataForm.customer) {
+                        submitData.customer = this.dataForm.customer
+                    } else {
+                        submitData.customer = null
                     }
                     if (this.dataForm.id) {
                         this.$http.request(['sys_users_update', this.dataForm.id], submitData, false, true).then(({data}) => {

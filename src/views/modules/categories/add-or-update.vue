@@ -26,7 +26,11 @@
                         :on-preview="handlePreview"
                         :on-remove="handleRemove"
                         :on-success="handleUploadCallback">
-                        <img v-if="dataForm.thumb&&dataForm.thumb.id" :src="dataForm.thumb.url" class="w-full h-full" style="object-fit: cover;">
+                        <el-image 
+                            v-if="dataForm.thumb&&dataForm.thumb.id"
+                            class="w-full h-full"
+                            fit="cover"
+                            :src="attachmentPath + dataForm.thumb.id"  />
                         <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
                     </el-upload>
                     <el-button class="wl-padding-0 wl-margin-left-sm" type="text" @click="handleShowMedia('thumb', 'image')">媒体库</el-button>

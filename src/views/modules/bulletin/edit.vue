@@ -58,7 +58,7 @@
                                 :on-preview="handlePreview"
                                 :on-remove="handleRemove"
                                 :on-success="handleUploadCallback">
-                                <img v-if="dataForm.image&&dataForm.image.id" :src="dataForm.image.url" class="w-full h-full" style="object-fit: cover;">
+                                <img v-if="dataForm.image&&dataForm.image.id" :src="attachmentPath+dataForm.image.id" class="w-full h-full" style="object-fit: cover;">
                                 <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
                             </el-upload>
                         </el-form-item>

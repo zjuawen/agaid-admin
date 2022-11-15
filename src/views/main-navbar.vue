@@ -21,7 +21,7 @@
         <el-submenu index="3">
           <template slot="title">
             <span class="el-dropdown-link">
-              <img src="~@/assets/img/avatar.png" style="width: 36px;height: auto;" :alt="userName">&nbsp;&nbsp;{{ userName }}（{{currentRole.roleName||'-'}}）
+              <img src="~@/assets/img/avatar.png" width="36" height="36" :alt="userName">&nbsp;&nbsp;{{ userName }}（{{currentRole.roleName||'-'}}）
             </span>
           </template>
           <el-submenu index="3-1" v-if="roleList&&roleList.length>1">

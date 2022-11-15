@@ -23,6 +23,12 @@
                     <span v-else>-</span>
                 </template>
             </el-table-column>
+            <el-table-column prop="customer" header-align="center" align="center" label="小程序用户">
+                <template slot-scope="scope">
+                    <el-tag v-if="scope.row.customer&&scope.row.customer.id" size="small">{{scope.row.customer.name}}</el-tag>
+                    <span v-else>-</span>
+                </template>
+            </el-table-column>
             <el-table-column prop="email" header-align="center" align="center" label="邮箱" />
             <el-table-column prop="status" header-align="center" align="center" label="状态">
                 <template slot-scope="scope">

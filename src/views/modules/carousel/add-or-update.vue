@@ -81,7 +81,7 @@
                                     :show-file-list="false"
                                     :on-preview="handlePreview"
                                     :on-success="handleUploadCallback">
-                                    <img v-if="item.media&&item.media.id" :src="item.media.url" class="w-full" style="object-fit: contain;height: 100%;" :data-idx="index" @click="handleSetCached">
+                                    <img v-if="item.media&&item.media.id" :src="attachmentPath+item.media.id" class="w-full" style="object-fit: contain;height: 100%;" :data-idx="index" @click="handleSetCached">
                                     <i v-else class="el-icon-plus text-50 color-gray box-center" :data-idx="index" @click="handleSetCached"></i>
                                 </el-upload>
                                 <el-button class="wl-padding-0" type="text" @click="handleShowMedia(index, 'image')">媒体库</el-button>

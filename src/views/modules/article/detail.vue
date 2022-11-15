@@ -32,20 +32,20 @@
                         <!-- <el-form-item label="帖子描述：">{{dataForm.description}}</el-form-item> -->
                         <el-form-item label="帖子图片：">
                             <div v-if="dataForm.images&&dataForm.images.length>0" class="flex flex-ai-end">
-                                 <el-image v-for="file in dataForm.images" class="wl-margin-right-xs box-radius" style="width: 60px; height: 60px" fit="cover" :src="file.url" :preview-src-list="imagePreviewList"></el-image>
+                                 <el-image v-for="file in dataForm.images" class="wl-margin-right-xs box-radius" style="width: 60px; height: 60px" fit="cover" :src="attachmentPath+file.id" :preview-src-list="imagePreviewList"></el-image>
                             </div>
                             <span v-else>无</span>
                         </el-form-item>
                         <el-form-item label="帖子视频：">
                             <div v-if="dataForm.videos&&dataForm.videos.length>0" class="flex flex-ai-end">
-                                <video v-for="file in dataForm.videos" class="wl-margin-right-xs video-file-box" style="width: 60px; height: 60px" :ref="'video_'+file.id" :src="file.url" />
+                                <video v-for="file in dataForm.videos" class="wl-margin-right-xs video-file-box" style="width: 60px; height: 60px" :ref="'video_'+file.id" :src="attachmentPath+file.id"  />
                             </div>
                             <span v-else>无</span>
                         </el-form-item>
                         <el-form-item label="浏览数：">{{dataForm.view_count||0}}</el-form-item>
                         <el-form-item label="点赞数：">{{dataForm.up_count||0}}</el-form-item>
                         <el-form-item label="点赞数：">{{dataForm.collect_count||0}}</el-form-item>
-                        <el-form-item label="创建人：">{{dataForm.author.username||'-'}}</el-form-item>
+                        <el-form-item label="创建人：">{{dataForm.customer.name||dataForm.customer.nickname||'-'}}</el-form-item>
                         <el-form-item label="创建时间：">{{handleDateView(dataForm.created_at)||'-'}}</el-form-item>
                     </el-card>
                 </el-col>
@@ -129,7 +129,7 @@ export default {
         imagePreviewList() {
             let items = []
             if (this.dataForm.images && this.dataForm.images.length > 0) {
-                items = this.dataForm.images.map(v => { return v.url })
+                items = this.dataForm.images.map(v => { return this.attachmentPath + v.id })
             }
             return items
         }

@@ -17,8 +17,8 @@
 				<el-col :span="6" v-for="file in fileList">
 					<div class="sel-img-item">
 						<div class="relative">
-							<img v-if="file.mime.indexOf('image') > -1" class="sel-img-img pointer" :src="file.url" @click="handleSelect(file)" />
-							<video v-else-if="file.mime.indexOf('video') > -1" class="sel-img-img pointer" :src="file.url" @click="handleSelect(file)" />
+							<img v-if="file.mime.indexOf('image') > -1" class="sel-img-img pointer" :src="attachmentPath+file.id" @click="handleSelect(file)" />
+							<video v-else-if="file.mime.indexOf('video') > -1" class="sel-img-img pointer" :src="attachmentPath+file.id" @click="handleSelect(file)" />
 							<div v-else class="sel-img-img relative sel-img-noview pointer" @click="handleSelect(file)">
 								<span class="box-center no-desc">无可用预览</span>
 							</div>
@@ -84,6 +84,7 @@
 			return {
 				loader: null,
 				baseUrl: window.SITE_CONFIG.baseUrl,
+      			attachmentPath: window.SITE_CONFIG.attachmentUrl,
 				checkList: [],
 				checkListItems: [],
 				fileList: [],

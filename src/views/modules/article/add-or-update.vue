@@ -36,11 +36,25 @@
                                     :action="uploadAction"
                                     :headers="uploadHeader"
                                     :data="uploadData"
-                                    :on-preview="handlePreview"
-                                    :on-remove="handleRemoveImage"
                                     :on-success="handleUploadImageCallback"
                                     :file-list="dataForm.images">
-                                    <i class="el-icon-plus"></i>
+                                    <i slot="default" class="el-icon-plus"></i>
+                                    <div slot="file" slot-scope="{file}" class="w-full h-full video-file-box">
+                                        <el-image 
+                                            :ref="'file'+file.id"
+                                            class="el-upload-list__item-thumbnail"
+                                            fit="cover"
+                                            :src="attachmentPath + file.id"
+                                            :preview-src-list="previewPictures"  />
+                                        <span class="el-upload-list__item-actions">
+                                            <span class="el-upload-list__item-preview" @click="handlePreview(file)">
+                                                <i class="el-icon-zoom-in"></i>
+                                            </span>
+                                            <span class="el-upload-list__item-delete" @click="handleRemoveImage(file)">
+                                                <i class="el-icon-delete"></i>
+                                            </span>
+                                        </span>
+                                    </div>
                                 </el-upload>
                             </div>
                         </el-form-item>
@@ -59,13 +73,12 @@
                                     :action="uploadAction"
                                     :headers="uploadHeader"
                                     :data="uploadData"
-                                    :on-preview="handlePreview"
                                     :on-remove="handleRemoveVideo"
                                     :on-success="handleUploadVideoCallback"
                                     :file-list="dataForm.videos">
                                     <i slot="default" class="el-icon-plus"></i>
                                     <div slot="file" slot-scope="{file}" class="w-full h-full video-file-box">
-                                        <video class="el-upload-list__item-thumbnail" :ref="'video_'+file.id" :src="file.url" />
+                                        <video class="el-upload-list__item-thumbnail" :ref="'file'+file.id" :src="attachmentPath + file.id" />
                                         <span class="el-upload-list__item-actions">
                                             <span class="el-upload-list__item-preview" @click="handlePreview(file)">
                                                 <i class="el-icon-video-play"></i>
@@ -104,7 +117,7 @@
             </el-form>
         </el-row>
         <media type="multi" :visible.sync="showMedia" :accept.sync="mediaAccept" @select="handleMediaMultiCallback"></media>
-        <el-image ref="previewEl" style="z-index: 101;width: 100%; height: 100%;display: none;" :src="previewPath"></el-image>
+        <el-image ref="previewEl" style="z-index: 101;width: 100%; height: 100%;display: none;" :src="previewPath" :preview-src-list="previewPictures"></el-image>
         <SelectSingle ref="selectUser" class="w-full" :visible.sync="showSingleDialog" :config="singleConfig" @select="handleSelectedSingle"></SelectSingle>
     </div>
 </template>
@@ -168,6 +181,14 @@ export default {
     computed: {
         userId: {
             get () { return this.$store.state.user.id }
+        },
+        previewPictures() {
+            let items = []
+            if (this.dataForm.images && this.dataForm.images.length > 0) {
+                items = this.dataForm.images.map(v => { return this.attachmentPath + v.id})
+            }
+            console.log(items)
+            return items
         }
     },
     created () {
@@ -256,8 +277,11 @@ export default {
         },
         // 图片预览
         handlePreview(file) {
-            this.previewPath = file.url
-            this.$refs.previewEl.$el.firstChild.click()
+
+            console.log(this.$refs['file'+file.id])
+            this.$refs['file'+file.id].showViewer = true
+            // this.previewPath = this.attachmentPath + file.id
+            // this.$refs.previewEl.$el.firstChild.click()
         },
         // 表单提交
         dataFormSubmit () {

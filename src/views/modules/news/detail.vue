@@ -19,10 +19,10 @@
             </div>
             <div class="wl-margin-top-sm">{{dataForm.description}}</div>
             <div v-if="dataForm.image&&dataForm.image.id" class="wl-margin-top-xs">
-                 <el-image class="wl-margin-right-xs box-radius" style="width: 100%; height: 200px" fit="cover" :src="dataForm.image.url" :preview-src-list="[dataForm.image.url]"></el-image>
+                 <el-image class="wl-margin-right-xs box-radius" style="width: 100%; height: 200px" fit="cover" :src="attachmentPath+dataForm.image.id" :preview-src-list="[attachmentPath+dataForm.image.id]"></el-image>
             </div>
             <div v-if="dataForm.video&&dataForm.video.id" class="wl-margin-top-xs">
-                <video class="wl-margin-right-xs video-file-box" controls="controls" style="width: 100%; height: 200px" :ref="'video_'+dataForm.video.id" :src="dataForm.video.url" />
+                <video class="wl-margin-right-xs video-file-box" controls="controls" style="width: 100%; height: 200px" :ref="'video_'+dataForm.video.id" :src="attachmentPath+dataForm.video.id" />
             </div>
             <div class="wl-margin-top-xs" style="overflow: hidden;word-break: break-word;min-height: 300px;" v-html="dataForm.content"></div>
             <div class="flex flex-ai-center wl-margin-top-sm">

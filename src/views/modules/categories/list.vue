@@ -37,13 +37,14 @@
             <el-table-column prop="name" header-align="left" align="left" label="分类名" :show-overflow-tooltip="true" />
             <el-table-column prop="thumb" header-align="center" align="center" label="缩略图">
                 <template slot-scope="scope">
+                    <!-- scope.row.thumb.url -->
                     <el-image 
                         v-if="scope.row.thumb&&scope.row.thumb.id"
                         class="box-round"
                         style="width: 50px; height: 50px"
                         fit="cover"
-                        :src="scope.row.thumb.url" 
-                        :preview-src-list="[scope.row.thumb.url]" />
+                        :src="attachmentPath + scope.row.thumb.id" 
+                        :preview-src-list="[attachmentPath + scope.row.thumb.id]" />
                     <span v-else>无</span>
                 </template>
             </el-table-column>
@@ -103,6 +104,8 @@ export default {
         userId: {
             get () { return this.$store.state.user.id }
         }
+    },
+    created() {
     },
     activated () {
         this.handleFetchList()

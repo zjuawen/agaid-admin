@@ -141,10 +141,10 @@
                         </template>
                     </div>
                     <div v-if="cachedArticle.images&&cachedArticle.images.length>0" class="flex flex-ai-end wl-margin-top-xs">
-                         <el-image v-for="file in cachedArticle.images" class="wl-margin-right-xs box-radius" style="width: 80px; height: 80px" fit="cover" :src="file.url" :preview-src-list="imagePreviewList"></el-image>
+                         <el-image v-for="file in cachedArticle.images" class="wl-margin-right-xs box-radius" style="width: 80px; height: 80px" fit="cover" :src="attachmentPath+file.id" :preview-src-list="imagePreviewList"></el-image>
                     </div>
                     <div v-if="cachedArticle.videos&&cachedArticle.videos.length>0" class="flex flex-ai-end wl-margin-top-xs">
-                        <video v-for="file in cachedArticle.videos" class="wl-margin-right-xs video-file-box" style="width: 80px; height: 80px" :ref="'video_'+file.id" :src="file.url" />
+                        <video v-for="file in cachedArticle.videos" class="wl-margin-right-xs video-file-box" style="width: 80px; height: 80px" :ref="'video_'+file.id" :src="attachmentPath+file.id" />
                     </div>
                     <div class="flex flex-ai-center wl-margin-top-sm">
                         <div class="flex-main text-center">
@@ -274,7 +274,7 @@ export default {
         imagePreviewList() {
             let items = []
             if (this.cachedArticle && this.cachedArticle.images && this.cachedArticle.images.length > 0) {
-                items = this.cachedArticle.images.map(v => { return v.url })
+                items = this.cachedArticle.images.map(v => { return this.attachmentPath+v.id })
             }
             return items
         }

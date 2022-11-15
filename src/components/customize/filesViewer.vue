@@ -1,19 +1,6 @@
 <template>
-    <div>
-        <div class="file-image clear">
-            <div class="file-image-item" :style="'width: '+size.width+'px;height: '+size.height+'px;'" v-for="(file, index) in imageFiles">
-                <el-image size="60" :z-index="5000" class="w-full h-full" fit="cover" :src="file.url" :preview-src-list="srcList"></el-image>
-                <div class="file-image-oper">
-                    <i class="el-icon-zoom-in wl-margin-right-xs" @click="handlePreview($event, file)"></i>
-                </div>
-            </div>
-        </div>
-        <div class="file-doc flex flex-ai-center" v-for="(file, index) in docFiles">
-            <a  class="flex-main text-ellipsis" target="_blank" :title="file.fileName" :href="file.url">
-                <i class="el-icon-document"></i>&nbsp;{{file.fileName}}
-            </a>
-        </div>
-    </div>
+    <el-image v-if="type=='image'" :src="handleSetFilePath(value)"></el-image>
+    <video v-else-if="type=='video'" :ref="'video_'+value" :src="handleSetFilePath(value)"  />
 </template>
 
 <script>
@@ -21,19 +8,12 @@ export default {
     name: 'files-viewer',
     props: {
         value: {
-            type: Array,
-            default: () => {
-                return []
-            }
+            type: Number,
+            default: 0
         },
-        size: {
-            type: Object,
-            default: () => {
-                return {
-                    width: 100, 
-                    height: 100
-                }
-            }
+        type: {
+            type: String,
+            default: 'image'
         }
     },
     model: {
@@ -45,41 +25,14 @@ export default {
         }
     },
     computed: {
-        fileList: {
-            get() {
-                return this.value
-            },
-            set(val) {
-                this.$emit('setValue', val)
-            }
-        },
-        imageFiles() {
-            let files = this.fileList.filter(val => {
-                let fileUrl = val.url || val.fileUrl                
-                return val.type == 1 || this.isImageFile(fileUrl)
-            })
-            return files || []
-        },
-        docFiles() {
-            let files = this.fileList.filter(val => { 
-                let fileUrl = val.url || val.fileUrl
-                return (val.type == 2 || val.type == 3) || !this.isImageFile(fileUrl)
-            })
-            return files || []
-        },
-        srcList() {
-            let paths = []
-            if (this.imageFiles && this.imageFiles.length > 0) {
-                this.imageFiles.forEach(file => {
-                    paths.push(file.url)
-                })
-            }
-            return paths
-        }
+        
     },
     created () {
     },
     methods: {
+        handleSetFilePath(id) {
+          return this.$http.getUrl(['files_viewer', id])
+        },
         isImageFile(url) {
             if (!url) {
                 return false

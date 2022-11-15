@@ -28,6 +28,9 @@ export const base = {
   mounted() {
   },
   methods: {
+    handleSetFilePath(id) {
+      return this.$http.getUrl(['files_viewer', id])
+    },
     handleFetchCount(key, params, callback) {
         delete params['_start']
         delete params['_limit']

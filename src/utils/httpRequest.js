@@ -33,6 +33,8 @@ const urlConfig = {
   upload_files_count:       ['', '/upload/files/count', methods.GET],
   upload_files_delete:      ['', '/upload/files/${0}', methods.DELETE],
 
+  files_viewer:             ['', '/attachment/${0}', methods.GET],
+
   about:                    ['', '/about', methods.GET],
   about_save:               ['', '/about', methods.PUT],
 

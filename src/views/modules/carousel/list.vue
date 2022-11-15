@@ -20,7 +20,7 @@
             <el-table-column label="序号" type="index" width="50" align="center"></el-table-column>
             <el-table-column header-align="center" align="left" label="轮播图" :show-overflow-tooltip="true">
                 <template slot-scope="scope">
-                    <el-image v-for="item in scope.row.medias" fit="cover" class="wl-margin-right-xs" style="width: 40px; height: 40px" :src="item.media.url" :preview-src-list="[item.media.url]" />
+                    <el-image v-for="item in scope.row.medias" fit="cover" class="wl-margin-right-xs" style="width: 40px; height: 40px" :src="attachmentPath+item.media.id" :preview-src-list="[attachmentPath+item.media.id]" />
                 </template>
             </el-table-column>
             <el-table-column prop="desc" header-align="center" align="center" label="描述" :show-overflow-tooltip="true" />
