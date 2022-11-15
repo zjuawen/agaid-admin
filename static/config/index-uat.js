@@ -6,6 +6,7 @@
 
   // api接口请求地址
   window.SITE_CONFIG['baseUrl'] = 'http://strapi.microripples.cn:1337';
+  window.SITE_CONFIG['attachmentUrl'] = window.SITE_CONFIG.baseUrl + '/attachment/'
 
   // cdn地址 = 域名 + 版本号
   window.SITE_CONFIG['domain']  = './'; // 域名
