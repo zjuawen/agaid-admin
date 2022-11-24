@@ -11,6 +11,9 @@
                 </el-select>
             </el-form-item>
             <el-form-item>
+                <categories ref="categories" placeholder="分类" v-model="queryParams.categories" mode="cascader" type="1" :level="3" />
+            </el-form-item>
+            <el-form-item>
                 <el-select v-model="queryParams.isTop" clearable placeholder="是否置顶">
                     <el-option label="是" value="1"></el-option>
                     <el-option label="否" value="0"></el-option>
@@ -50,6 +53,11 @@
             <el-table-column prop="is_top" width="100" align="center" label="类型">
                 <template slot-scope="scope">
                     {{transDict('news_type', scope.row.type)}}
+                </template>
+            </el-table-column>
+            <el-table-column prop="categories" width="180" align="center" label="分类">
+                <template slot-scope="scope">
+                    <el-tag v-for="item in scope.row.categories" size="mini" type="info" class="wl-margin-right-xs">{{item.name}}</el-tag>
                 </template>
             </el-table-column>
             <el-table-column prop="status" header-align="center" align="center" width="100" label="状态">
@@ -119,7 +127,8 @@ export default {
                 isTop: null,
                 publish: null,
                 startTime: '',
-                endTime: ''
+                endTime: '',
+                categories: ''
             },
             totalPage: 0,
             dataList: [],
@@ -151,6 +160,9 @@ export default {
             let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, _publicationState: 'preview', _sort: 'updated_at:DESC' }
             if (this.queryParams.title) {
                 params['title_contains'] = this.queryParams.title
+            }
+            if (this.queryParams.categories) {
+                params['categories_in'] = this.queryParams.categories
             }
             if (this.queryParams.isTop != null) {
                 params['is_top'] = this.queryParams.isTop

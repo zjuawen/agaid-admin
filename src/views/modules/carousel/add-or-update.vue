@@ -22,76 +22,84 @@
                     </el-card>
                 </el-col>
                 <el-col :span="16">
-                    <el-card v-for="(item, index) in dataForm.medias" class="wl-margin-bottom-sm wl-padding-bottom-sm" label="轮播图">
-                        <div slot="header" class="clearfix">
-                            <span>轮播图-{{index+1}}</span>
-                            <i v-if="dataForm.medias.length>1" class="pull-right el-icon-delete-solid text-20 pointer" @click="handleDeleteItem(index)"></i>
+                    <el-col :span="12" v-for="(item, index) in dataForm.medias">
+                        <el-card class="wl-margin-bottom-sm wl-padding-bottom-sm" label="轮播图">
+                            <div slot="header" class="clearfix">
+                                <span>轮播图-{{index+1}}</span>
+                                <i v-if="dataForm.medias.length>1" class="pull-right el-icon-delete-solid text-20 pointer" @click="handleDeleteItem(index)"></i>
+                            </div>
+                            <el-col :span="12">
+                                <el-form-item label="标题">
+                                    <el-input v-model="item.title" placeholder="标题"></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <!-- <el-col :span="12">
+                                <el-form-item label="链接">
+                                    <el-input v-model="item.url" placeholder="链接"></el-input>
+                                </el-form-item>
+                            </el-col> -->
+                            <el-col :span="12">
+                                <el-form-item label="排序">
+                                    <el-input v-model="item.sort" type="number" placeholder="排序"></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="24">
+                                <el-form-item label="关联">
+                                    <el-select
+                                        class="w-full"
+                                        v-model="item.target"
+                                        filterable
+                                        remote
+                                        clearable
+                                        reserve-keyword
+                                        placeholder="输入关键字搜索并选择已发布的文章"
+                                        :remote-method="handleFetchArticle"
+                                        :loading="articleLoading"
+                                        @focus="cachedIndex=index"
+                                        @change="handleChangeArticle">
+                                        <el-option
+                                            v-for="item in articleList"
+                                            :key="item.id"
+                                            :label="item.title||item.description"
+                                            :value="item.id">
+                                            <span style="float: right">{{ item.title||item.description }}</span>
+                                        </el-option>
+                                    </el-select>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="24">
+                                <el-form-item>
+                                    <template slot="label">
+                                        <span><span class="color-danger">*</span>媒体</span>
+                                    </template>
+                                    <el-upload
+                                        class="inline relative flow-hide"
+                                        list-type="picture-card"
+                                        name="files"
+                                        :action="uploadAction"
+                                        :headers="uploadHeader"
+                                        :data="uploadData"
+                                        :show-file-list="false"
+                                        :on-preview="handlePreview"
+                                        :on-success="handleUploadCallback">
+                                        <template v-if="item.media&&item.media.id">
+                                            <img v-if="handleGetMediaType(item.media.mime)=='image'" :src="attachmentPath+item.media.id" class="w-full" style="object-fit: contain;height: 100%;" :data-idx="index" @click="handleSetCached">
+                                            <video v-elif="handleGetMediaType(item.media.mime)=='video'" class="w-full h-full" :ref="'file'+item.media.id" :src="attachmentPath + item.media.id"  @click="handleSetCached" />
+                                        </template>
+                                        <i v-else class="el-icon-plus text-50 color-gray box-center" :data-idx="index" @click="handleSetCached"></i>
+
+                                    </el-upload>
+                                    <el-button class="wl-padding-0" type="text" @click="handleShowMedia(index, 'image')">媒体库</el-button>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12"></el-col>
+                        </el-card>
+                    </el-col>
+                    <el-col :span="24">
+                        <div class="text-center wl-margin-top-lg">
+                            <i class="el-icon-circle-plus-outline text-30 color-gray pointer" @click="handleAddItem"></i>
                         </div>
-                        <el-col :span="12">
-                            <el-form-item label="标题">
-                                <el-input v-model="item.title" placeholder="标题"></el-input>
-                            </el-form-item>
-                        </el-col>
-                        <!-- <el-col :span="12">
-                            <el-form-item label="链接">
-                                <el-input v-model="item.url" placeholder="链接"></el-input>
-                            </el-form-item>
-                        </el-col> -->
-                        <el-col :span="12">
-                            <el-form-item label="排序">
-                                <el-input v-model="item.sort" type="number" placeholder="排序"></el-input>
-                            </el-form-item>
-                        </el-col>
-                        <el-col :span="24">
-                            <el-form-item label="关联">
-                                <el-select
-                                    class="w-full"
-                                    v-model="item.target"
-                                    filterable
-                                    remote
-                                    clearable
-                                    reserve-keyword
-                                    placeholder="输入关键字搜索并选择已发布的文章"
-                                    :remote-method="handleFetchArticle"
-                                    :loading="articleLoading"
-                                    @focus="cachedIndex=index"
-                                    @change="handleChangeArticle">
-                                    <el-option
-                                        v-for="item in articleList"
-                                        :key="item.id"
-                                        :label="item.title||item.description"
-                                        :value="item.id">
-                                        <span style="float: right">{{ item.title||item.description }}</span>
-                                    </el-option>
-                                </el-select>
-                            </el-form-item>
-                        </el-col>
-                        <el-col :span="24">
-                            <el-form-item>
-                                <template slot="label">
-                                    <span><span class="color-danger">*</span>图片</span>
-                                </template>
-                                <el-upload
-                                    class="inline relative flow-hide"
-                                    list-type="picture-card"
-                                    name="files"
-                                    :action="uploadAction"
-                                    :headers="uploadHeader"
-                                    :data="uploadData"
-                                    :show-file-list="false"
-                                    :on-preview="handlePreview"
-                                    :on-success="handleUploadCallback">
-                                    <img v-if="item.media&&item.media.id" :src="attachmentPath+item.media.id" class="w-full" style="object-fit: contain;height: 100%;" :data-idx="index" @click="handleSetCached">
-                                    <i v-else class="el-icon-plus text-50 color-gray box-center" :data-idx="index" @click="handleSetCached"></i>
-                                </el-upload>
-                                <el-button class="wl-padding-0" type="text" @click="handleShowMedia(index, 'image')">媒体库</el-button>
-                            </el-form-item>
-                        </el-col>
-                        <el-col :span="12"></el-col>
-                    </el-card>
-                    <div class="text-center wl-margin-top-lg">
-                        <i class="el-icon-circle-plus-outline text-30 color-gray pointer" @click="handleAddItem"></i>
-                    </div>
+                    </el-col>
                 </el-col>
             </el-form>
         </el-row>
@@ -238,7 +246,8 @@ export default {
         },
         handleShowMedia(key, accept) {
             this.mediaKey = key
-            this.mediaAccept = accept || ''
+            // this.mediaAccept = accept || ''
+            this.mediaAccept = ''
             this.showMedia = true
         },
         // 媒体库选择

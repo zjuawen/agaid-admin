@@ -15,6 +15,14 @@
                                 <el-radio-button v-for="item in typeDict" :label="item.code">{{item.value}}</el-radio-button>
                             </el-radio-group>
                         </el-form-item>
+                        <el-form-item label="分类" prop="categories">
+                            <el-cascader
+                                class="w-full"
+                                v-model="dataForm.categories"
+                                :options="categoryTree"
+                                :props="categoryProps"
+                                clearable></el-cascader>
+                        </el-form-item>
                         <el-form-item label="置顶" prop="is_top">
                             <el-switch v-model="dataForm.is_top" active-color="#409EFF">置顶</el-switch>
                         </el-form-item>
@@ -114,6 +122,14 @@ export default {
         return {
             loading: true,
             typeDict: [],
+            treeLoading: false,
+            categoryList: [],
+            categoryTree: [],
+            categoryProps: {
+                label: 'name',
+                value: 'id',
+                multiple: true
+            },
             dataForm: {
                 id: 0,
                 title: '',
@@ -123,7 +139,8 @@ export default {
                 video: {},
                 type: 1,
                 is_top: false,
-                author: {}
+                author: {},
+                categories: []
             },
             dataRule: {
                 title: [
@@ -131,6 +148,9 @@ export default {
                 ],
                 type: [
                     { required: true, message: '请选择类型', trigger: 'blur' }
+                ],
+                categories: [
+                    { required: true, message: '请选择分类', trigger: 'blur' }
                 ]
             }
         }
@@ -141,6 +161,7 @@ export default {
       }
     },
     created () {
+        this.fetchCategoriesList()
         this.getDataDict(['news_type'], () => {
             this.$set(this, 'typeDict', this.getDictByClassName('news_type'))
         })
@@ -162,6 +183,7 @@ export default {
             if (this.dataForm.id) {
                 this.$http.request(['atnews_info', this.dataForm.id], {}, false, true).then(({data}) => {
                     if (data) {
+                        data.categories = this.handleTransCategory(data)
                         this.dataForm = data
                     }
                 }).finally(() => {
@@ -173,6 +195,71 @@ export default {
                     this.loading = false
                 })
             }
+        },
+        handleTransCategory(data) {
+            let categorys = []
+            if (data.categories && data.categories.length > 0) {
+                let level3 = data.categories.filter(v => { return v.level == 3 })
+                if (level3 && level3.length > 0) {
+                    level3.forEach(v => {
+                        let item = [v.id]
+                        let levelItem2 = data.categories.find(c => { return c.level == 2 && c.id == v.parent })
+                        if (levelItem2) {
+                            item.unshift(levelItem2.id)
+                            let levelItem1 = data.categories.find(c => { return c.level == 1 && c.id == levelItem2.parent })
+                            if (levelItem1) {
+                                item.unshift(levelItem1.id)
+                            }
+                        }
+                        categorys.push(item)
+                    })
+                }
+                let level2 = data.categories.filter(v => { return v.level == 2 })
+                if (level2 && level2.length > 0) {
+                    level2.forEach(v => {
+                        let idx = data.categories.findIndex(c => { return c.level == 3 && c.parent == v.id })
+                        if (idx < 0) {
+                            let item = [v.id]
+                            let levelItem1 = data.categories.find(c => { return c.level == 1 && c.id == v.parent })
+                            if (levelItem1) {
+                                item.unshift(levelItem1.id)
+                            }
+                            categorys.push(item)
+                        }
+                    })
+                }
+                let level1 = data.categories.filter(v => { return v.level == 1 })
+                if (level1 && level1.length > 0) {
+                    level1.forEach(v => {
+                        let idx = data.categories.findIndex(c => { return c.level == 2 && c.parent == v.id })
+                        if (idx < 0) {
+                            let item = [v.id]
+                            categorys.push(item)
+                        }
+                    })
+                }
+            }
+
+            return categorys
+        },
+        // 获取分类列表
+        fetchCategoriesList() {
+            let params = {type: 1}
+            this.treeLoading = true
+            this.$http.request('category_list', params, false, true).then(({data}) => {
+                if (data && data.length > 0) {
+                    data.forEach(v => {
+                        v.parentId = (v.parent&&v.parent.id) ? v.parent.id : 0
+                    })
+                    this.categoryList = data
+                    this.categoryTree = treeDataTranslate(data)
+                } else {
+                    this.categoryList = []
+                    this.categoryTree = []
+                }
+            }).finally(() => {
+                this.$set(this, 'treeLoading', false)
+            })
         },
         // 上传完成回调
         handleUploadCallback(res, file, fileList) {
@@ -194,6 +281,14 @@ export default {
             this.$refs['dataForm'].validate((valid) => {
                 if (valid) {
                     let submitData = JSON.parse(JSON.stringify(this.dataForm))
+                    let categorys = []
+                    submitData.categories.forEach(v => {
+                        categorys = categorys.concat(v);
+                    })
+                    if (categorys && categorys.length > 0) {
+                        categorys = Array.from(new Set(categorys))
+                    }
+                    submitData.categories = categorys
                     if (submitData.id) {
                         this.$http.request(['atnews_update', submitData.id], submitData, false, true).then(({data}) => {
                             if (data && data.id) {

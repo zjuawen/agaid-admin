@@ -124,6 +124,14 @@ export const base = {
         })
         return dictItems
     },
+    // 获取媒体类型
+    handleGetMediaType(mime) {
+        let str = mime.split('/')
+        if (str && str.length > 0) {
+            return str[0]
+        }
+        return 'none'
+    },
     // 时间显示
     handleDateView(tsString) {
       if (!tsString) {
