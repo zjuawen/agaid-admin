@@ -7,7 +7,7 @@
         :visible.sync="visible">
         <div class="wl-padding-horizontal-xs">
             <div class="flex flex-ai-center">
-                <img v-if="dataForm.image" class="avatar wl-margin-right-xs" :src="attachmentPath+dataForm.image.id" />
+                <img v-if="dataForm.image" class="avatar w-60 wl-margin-right-xs box-round border-all" :src="attachmentPath+dataForm.image.id" />
                 <div class="flex-main">
                     <div class="text-bold text-h3">{{dataForm.name}}</div>
                     <div class="text-h5 color-gray wl-margin-top-xs">电话：{{dataForm.phone||'-'}} · 服务区域：{{dataForm.area||'-'}}</div>

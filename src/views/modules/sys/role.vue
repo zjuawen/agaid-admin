@@ -46,7 +46,7 @@
                 label="操作">
                 <template slot-scope="scope">
                     <el-button type="text" size="small" @click="handleShowRoleUser(scope.row.id)">角色成员</el-button>
-                    <el-button v-if="scope.row.editable" type="text" size="small" @click="addOrUpdateHandle(scope.row.id)">修改</el-button>
+                    <el-button v-if="scope.row.editable||userInfo.supper" type="text" size="small" @click="addOrUpdateHandle(scope.row.id)">修改</el-button>
                     <el-button v-if="scope.row.editable" type="text" size="small" @click="deleteHandle(scope.row)">删除</el-button>
                 </template>
             </el-table-column>
@@ -149,6 +149,11 @@ export default {
                 userName: ''
             },
             userList: []
+        }
+    },
+    computed: {
+        userInfo: {
+            get () { return this.$store.state.user.info }
         }
     },
     components: {

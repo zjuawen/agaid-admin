@@ -33,6 +33,7 @@
 .required::before { content: '*'; color: #F56C6C; margin-right: 4px;}
 .is_delete { text-decoration-line: line-through;color: #F56C6C; }
 .avatar { width: 40px;height: 40px; border-radius: 50%;object-fit: cover; }
+.avatar.w-60 { width: 60px;height: 60px; }
 
 .w-full { width: 100%;}
 .w-full-i { width: 100% !important;}
@@ -92,6 +93,7 @@
 .bg-white { background-color: #ffffff;}
 .bg-body { background-color: #f1f4f5;}
 
+.border-all { border: 1px solid #dcdfe6; }
 .border-top { border-top: 1px solid #dcdfe6; }
 .border-bottom { border-bottom: 1px solid #dcdfe6; }
 .border-left { border-left: 1px solid #dcdfe6; }

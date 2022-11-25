@@ -303,7 +303,7 @@ const uploadFile = (file, callback) => {
 
   axios.post(http.getUrl('upload'), params, config).then(({data}) => {
       if (data && data.length > 0) {
-          callback && callback(data)
+        callback && callback(data)
       }
   }).catch((res) => {
     callback(data)
