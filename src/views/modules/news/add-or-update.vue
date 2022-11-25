@@ -84,8 +84,8 @@
                                 :show-file-list="false"
                                 :on-preview="handlePreview"
                                 :on-remove="handleRemove"
-                                :on-success="handleUploadCallback">
-                                <video v-if="dataForm.video&&dataForm.video.id" class="el-upload-list__item-thumbnail" :ref="'video_'+dataForm.video.id" :src="attachmentPath+dataForm.video.id" />
+                                :on-success="handleUploadVideoCallback">
+                                <video v-if="dataForm.video&&dataForm.video.id" class="el-upload-list__item-thumbnail w-full h-full" :ref="'video_'+dataForm.video.id" :src="attachmentPath+dataForm.video.id" />
                                 <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
                             </el-upload>
                         </el-form-item>
@@ -266,6 +266,13 @@ export default {
             if (res && res.length > 0) {
                 let file = res[0]
                 this.$set(this.dataForm, 'image', file)
+            }
+        },
+        // 上传完成回调
+        handleUploadVideoCallback(res, file, fileList) {
+            if (res && res.length > 0) {
+                let file = res[0]
+                this.$set(this.dataForm, 'video', file)
             }
         },
         // 图片预览
