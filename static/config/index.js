@@ -3,7 +3,7 @@
  */
 ;(function () {
   window.SITE_CONFIG = {}
-  window.SITE_CONFIG['baseUrl'] = 'https://agaid.microripples.cn'
+  window.SITE_CONFIG['baseUrl'] = 'https://fjdxagaid.bbtv.cn'
   // window.SITE_CONFIG['baseUrl'] = 'http://127.0.0.1:1337'
   // window.SITE_CONFIG['baseUrl'] = 'http://192.168.88.166:5337'
   // window.SITE_CONFIG['baseUrl'] = 'http://strapi.microripples.cn:1337'
