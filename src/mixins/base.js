@@ -7,7 +7,7 @@ export const base = {
       attachmentPath: window.SITE_CONFIG.attachmentUrl,
       uploadAction: this.$http.getUrl('upload'),
       uploadHeader: {
-        'Authorization': 'Bearer ' + this.$cookie.get('token')
+        'Authorization': 'Bearer ' + this.$cookie.get('AGAID_WEB_TOKEN')
       },
       uploadData: {
         'fileInfo': JSON.stringify({alternativeText: 'webadmin', caption: 'webadmin'}),

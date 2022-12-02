@@ -187,7 +187,7 @@ const http = axios.create({
  */
 http.interceptors.request.use(config => {
   if (config.url.indexOf('auth/local') == -1) {
-    config.headers['Authorization'] = 'Bearer ' + Vue.cookie.get('token') // 请求头带上token
+    config.headers['Authorization'] = 'Bearer ' + Vue.cookie.get('AGAID_WEB_TOKEN') // 请求头带上token
   }
   return config
 }, error => {
@@ -297,7 +297,7 @@ const uploadFile = (file, callback) => {
   let config = {
       headers: { //添加请求头
           'Content-Type': 'multipart/form-data',
-          'Authorization': 'Bearer ' + Vue.cookie.get('token')
+          'Authorization': 'Bearer ' + Vue.cookie.get('AGAID_WEB_TOKEN')
       }
   }
 

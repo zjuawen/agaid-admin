@@ -48,7 +48,7 @@ const mainRoutes = {
     { path: '/professor-edit', component: _import('modules/professor/edit'), name: 'professor-edit', meta: { title: '编辑专家', isTab: true } },
   ],
   beforeEnter (to, from, next) {
-    let token = Vue.cookie.get('token')
+    let token = Vue.cookie.get('AGAID_WEB_TOKEN')
     if (!token || !/\S/.test(token)) {
       clearLoginInfo()
       next({ name: 'login' })

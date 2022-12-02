@@ -28,7 +28,7 @@ export default {
             visible: false,
             uploadAction: this.$http.getUrl('upload'),
             uploadHeader: {
-                'Authorization': 'Bearer ' + this.$cookie.get('token')
+                'Authorization': 'Bearer ' + this.$cookie.get('AGAID_WEB_TOKEN')
             },
             num: 0,
             successNum: 0,

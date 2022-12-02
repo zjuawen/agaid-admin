@@ -77,8 +77,8 @@
                         let params = {identifier: this.dataForm.userName,  password: this.dataForm.password}
                         this.$http.request('login', params, false, true).then(({data}) => {
                             if (data && data.jwt) {
-                                this.$cookie.set('token', data.jwt)
-                                sessionStorage.setItem("token", data.jwt)
+                                this.$cookie.set('AGAID_WEB_TOKEN', data.jwt)
+                                sessionStorage.setItem("AGAID_WEB_TOKEN", data.jwt)
                                 this.$router.replace({ name: 'home' })
                             } else {
                                 // this.getCaptcha()

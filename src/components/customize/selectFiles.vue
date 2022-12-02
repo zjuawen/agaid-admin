@@ -56,7 +56,7 @@ export default {
         return {
             uploadAction: this.$http.getUrl('upload'),
             uploadHeader: {
-                token: this.$cookie.get('token')
+                token: this.$cookie.get('AGAID_WEB_TOKEN')
             },
             showUpload: true
         }

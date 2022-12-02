@@ -69,7 +69,7 @@ function setTreeLevel(items, childrenStr, level) {
  * 清除登录信息
  */
 export function clearLoginInfo () {
-  Vue.cookie.delete('token')
+  Vue.cookie.delete('AGAID_WEB_TOKEN')
   sessionStorage.removeItem("toke")
   store.commit('resetStore')
   router.options.isAddDynamicMenuRoutes = false
