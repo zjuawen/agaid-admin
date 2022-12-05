@@ -42,7 +42,7 @@
                             <el-button class="flex-main" type="success" @click="dataFormSubmit">保存</el-button>
                         </div>
                     </el-card>
-                    <el-card v-if="dataForm.type==1" class="wl-margin-bottom-sm" :body-style="{padding: '10px'}">
+                    <el-card class="wl-margin-bottom-sm" :body-style="{padding: '10px'}">
                         <div slot="header" class="flex flex-ai-center">
                             <span class="flex-main">封面图</span>
                             <el-button class="pull-right wl-padding-0" type="text" @click="handleShowMedia('image', 'image')">媒体库</el-button>
@@ -296,7 +296,7 @@ export default {
                         categorys = Array.from(new Set(categorys))
                     }
                     submitData.categories = categorys
-                    if (submitData.type == 1 && !submitData.image) {
+                    if (!submitData.image) {
                         this.$message.error('请上传封面图')
                         return
                     }
