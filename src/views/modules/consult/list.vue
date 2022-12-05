@@ -48,7 +48,7 @@
                 :selectable="handleCanSelect"
                 width="50">
             </el-table-column>
-            <el-table-column label="序号" type="index" width="50" align="center"></el-table-column>
+            <el-table-column prop="id" label="ID" width="100" align="center" />
             <el-table-column prop="content" align="left" label="内容" :show-overflow-tooltip="true">
                 <template slot-scope="scope">
                     {{activeName=='consult'?scope.row.content:scope.row.description}}

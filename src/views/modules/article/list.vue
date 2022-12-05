@@ -181,7 +181,7 @@ export default {
             if (isReload) {
                 this.queryParams.page = 1
             }
-            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, _sort: 'updated_at:DESC' }
+            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, _sort: 'id:DESC' }
             if (this.queryParams.description) {
                 params['description_contains'] = this.queryParams.description
             }

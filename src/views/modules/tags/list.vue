@@ -32,7 +32,7 @@
             border
             v-loading="dataListLoading"
             style="width: 100%;">
-            <el-table-column label="序号" type="index" width="50" align="center"></el-table-column>
+            <el-table-column prop="id" label="ID" width="50" align="center" />
             <el-table-column prop="value" header-align="left" align="left" label="标签名称" :show-overflow-tooltip="true" />
             <el-table-column prop="remark" header-align="left" align="left" label="标签描述" :show-overflow-tooltip="true" />
             <el-table-column header-align="center" align="center" width="200" label="创建时间">

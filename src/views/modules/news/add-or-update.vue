@@ -296,6 +296,14 @@ export default {
                         categorys = Array.from(new Set(categorys))
                     }
                     submitData.categories = categorys
+                    if (submitData.type == 1 && !submitData.image) {
+                        this.$message.error('请上传封面图')
+                        return
+                    }
+                    if (submitData.type == 2 && !submitData.video) {
+                        this.$message.error('请上传视频')
+                        return
+                    }
                     if (submitData.id) {
                         this.$http.request(['atnews_update', submitData.id], submitData, false, true).then(({data}) => {
                             if (data && data.id) {

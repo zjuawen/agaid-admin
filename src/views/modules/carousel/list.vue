@@ -17,7 +17,7 @@
             border
             v-loading="dataListLoading"
             style="width: 100%;">
-            <el-table-column label="序号" type="index" width="50" align="center"></el-table-column>
+            <el-table-column prop="id" label="ID" width="50" align="center" />
             <el-table-column header-align="center" align="left" label="轮播图" :show-overflow-tooltip="true">
                 <template slot-scope="scope">
                     <el-image v-for="item in scope.row.medias" fit="cover" class="wl-margin-right-xs" style="width: 40px; height: 40px" :src="attachmentPath+item.media.id" :preview-src-list="[attachmentPath+item.media.id]" />
@@ -87,7 +87,7 @@ export default {
             if (isReload) {
                 this.queryParams.page = 1
             }
-            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size }
+            let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, _sort: 'id:DESC' }
             if (this.queryParams.desc) {
                 params['desc_contains'] = this.queryParams.desc
             }

@@ -38,7 +38,7 @@
             border
             v-loading="dataListLoading"
             style="width: 100%;">
-            <el-table-column label="序号" type="index" width="50" align="center"></el-table-column>
+            <el-table-column prop="id" width="50" align="center" label="ID"  />
             <el-table-column prop="title" header-align="center" align="left" label="标题" :show-overflow-tooltip="true" />
             <el-table-column prop="status" header-align="center" align="center" width="120" label="状态">
                 <template slot-scope="scope">
