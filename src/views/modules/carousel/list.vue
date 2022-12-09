@@ -118,12 +118,12 @@ export default {
         },
         // 删除
         deleteHandle (row) {
-            this.$confirm(`确定要删除该文章吗?`, '提示', {
+            this.$confirm(`确定要删除该轮播吗?`, '提示', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
             }).then(() => {
-                this.$http.request(['articles_delete', row.id], {}, false, true).then(({data}) => {
+                this.$http.request(['carousels_delete', row.id], {}, false, true).then(({data}) => {
                     if (data && data.id) {
                         this.$message.success('删除成功')
                         this.getDataList(true)

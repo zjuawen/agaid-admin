@@ -32,6 +32,7 @@ const urlConfig = {
   upload_files:             ['', '/upload/files', methods.GET],
   upload_files_count:       ['', '/upload/files/count', methods.GET],
   upload_files_delete:      ['', '/upload/files/${0}', methods.DELETE],
+  upload_thumb:             ['', '/attachment/thumb', methods.POST],
 
   files_viewer:             ['', '/attachment/${0}', methods.GET],
 
@@ -131,6 +132,20 @@ const urlConfig = {
   tags_save:                ['', '/tags', methods.POST],
   tags_update:              ['', '/tags/${0}', methods.PUT],
   tags_delete:              ['', '/tags/${0}', methods.DELETE],
+
+  signs_list:                ['', '/signs', methods.GET],
+  signs_count:               ['', '/signs/count', methods.GET],
+  signs_info:                ['', '/signs/${0}', methods.GET],
+  signs_save:                ['', '/signs', methods.POST],
+  signs_update:              ['', '/signs/${0}', methods.PUT],
+  signs_delete:              ['', '/signs/${0}', methods.DELETE],
+
+  messages_list:             ['', '/messages', methods.GET],
+  messages_count:            ['', '/messages/count', methods.GET],
+  messages_info:             ['', '/messages/${0}', methods.GET],
+  messages_save:             ['', '/messages', methods.POST],
+  messages_update:           ['', '/messages/${0}', methods.PUT],
+  messages_delete:           ['', '/messages/${0}', methods.DELETE],
 
 }
 

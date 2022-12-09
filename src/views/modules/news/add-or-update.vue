@@ -1,7 +1,7 @@
 <template>
     <div class="mod-articles-new">
         <el-row :gutter="20">
-            <el-form :model="dataForm" :rules="dataRule" label-width="60px" ref="dataForm" @keyup.enter.native="dataFormSubmit()">
+            <el-form :model="dataForm" :rules="dataRule" label-width="80px" ref="dataForm" @keyup.enter.native="dataFormSubmit()">
                 <el-col :span="16">
                     <el-card>
                         <div slot="header" class="clearfix">
@@ -25,6 +25,9 @@
                         </el-form-item>
                         <el-form-item label="置顶" prop="is_top">
                             <el-switch v-model="dataForm.is_top" active-color="#409EFF">置顶</el-switch>
+                        </el-form-item>
+                        <el-form-item label="开启报名" prop="is_sign">
+                            <el-switch v-model="dataForm.is_sign" active-color="#409EFF">开启报名</el-switch>
                         </el-form-item>
                         <el-form-item label="描述" prop="description">
                             <el-input v-model="dataForm.description" type="textarea" :rows="6" placeholder="描述"></el-input>
@@ -62,7 +65,7 @@
                                 <el-image 
                                     v-if="dataForm.image&&dataForm.image.id"
                                     class="w-full h-full"
-                                    fit="cover"
+                                    fit="contain"
                                     :src="attachmentPath + dataForm.image.id"  />
                                 <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
                             </el-upload>
@@ -71,6 +74,7 @@
                     <el-card v-if="dataForm.type==2" class="wl-margin-bottom-sm" :body-style="{padding: '10px'}">
                         <div slot="header" class="flex flex-ai-center">
                             <span class="flex-main">视频</span>
+                            <el-button v-if="dataForm.video&&dataForm.video.id" class="pull-right wl-padding-0" type="text" @click="handleUploadThumb">生成缩略图</el-button>
                             <el-button class="pull-right wl-padding-0" type="text" @click="handleShowMedia('video', 'video')">媒体库</el-button>
                         </div>
                         <el-form-item prop="image" label-width="0" class="wl-margin-bottom-0">
@@ -139,6 +143,7 @@ export default {
                 video: {},
                 type: 1,
                 is_top: false,
+                is_sign: false,
                 author: {},
                 categories: []
             },
@@ -259,6 +264,14 @@ export default {
                 }
             }).finally(() => {
                 this.$set(this, 'treeLoading', false)
+            })
+        },
+        handleUploadThumb(){
+            this.$http.request('upload_thumb', {id: this.dataForm.video.id}, false, true).then(({data}) => {
+                console.log(data)
+                if (data && data.id) {
+                    this.$set(this.dataForm, 'image', data)
+                }
             })
         },
         // 上传完成回调
