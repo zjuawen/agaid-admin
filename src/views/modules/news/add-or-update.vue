@@ -74,7 +74,7 @@
                     <el-card v-if="dataForm.type==2" class="wl-margin-bottom-sm" :body-style="{padding: '10px'}">
                         <div slot="header" class="flex flex-ai-center">
                             <span class="flex-main">视频</span>
-                            <el-button v-if="dataForm.video&&dataForm.video.id" class="pull-right wl-padding-0" type="text" @click="handleUploadThumb">生成缩略图</el-button>
+                            <!-- <el-button v-if="dataForm.video&&dataForm.video.id" class="pull-right wl-padding-0" type="text" @click="handleUploadThumb">生成缩略图</el-button> -->
                             <el-button class="pull-right wl-padding-0" type="text" @click="handleShowMedia('video', 'video')">媒体库</el-button>
                         </div>
                         <el-form-item prop="image" label-width="0" class="wl-margin-bottom-0">
