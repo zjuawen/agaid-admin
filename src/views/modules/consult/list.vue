@@ -189,7 +189,7 @@
         <el-drawer :visible.sync="showArticleDetail" title="详情" direction="rtl" size="800px" custom-class="user-drawer">
             <div class="flex flex-col h-full wl-padding-bottom-sm wl-padding-horizontal-sm" v-loading="replyLoading">
                 <el-card class="box-border-none wl-margin-top-xs" shadow="never">
-                    <div class="text-h3 flex flex-ai-center pointer" @click="showDetail=false;$router.push({name: 'article-detail', query: {id: cachedRow.id}})">
+                    <div class="text-h3 flex flex-ai-center pointer" @click="showArticleDetail=false;$router.push({name: 'article-detail', query: {id: cachedRow.id}})">
                         <i class="el-icon-question color-gray"></i>
                         <div class="flex-main">&nbsp;{{cachedRow.description||''}}&nbsp;</div>
                         <i class="el-icon-arrow-right color-gray"></i>
@@ -216,7 +216,7 @@
                             <el-input v-model="replyContent" type="textarea" :rows="6" placeholder="请输入回复内容"></el-input>
                         </el-form-item>
                         <el-form-item class="text-right">
-                            <el-button :loading="replySubmitLoading" @click="showDetail = false">关 闭</el-button>
+                            <el-button :loading="replySubmitLoading" @click="showArticleDetail = false">关 闭</el-button>
                             <el-button type="primary" :loading="replySubmitLoading" @click="handleDoReply">提交回复</el-button>
                         </el-form-item>
                     </el-form>

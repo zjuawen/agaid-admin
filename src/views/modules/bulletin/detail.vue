@@ -20,7 +20,7 @@
             <div v-if="dataForm.image&&dataForm.image.id" class="wl-margin-top-xs">
                  <el-image class="wl-margin-right-xs box-radius" style="width: 100%; height: 200px" fit="cover" :src="attachmentPath+dataForm.image.id" :preview-src-list="[attachmentPath+dataForm.image.id]"></el-image>
             </div>
-            <div class="wl-margin-top-xs" style="overflow: hidden;word-break: break-word;min-height: 300px;" v-html="dataForm.content"></div>
+            <div class="wl-margin-top-xs scrollbar" style="overflow-x: auto;word-break: break-word;min-height: 300px;" v-html="dataForm.content"></div>
         </div>
     </el-dialog>
 </template>

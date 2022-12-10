@@ -48,7 +48,11 @@
             v-loading="dataListLoading"
             style="width: 100%;">
             <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
-            <el-table-column prop="title" header-align="left" align="left" label="标题" :show-overflow-tooltip="true" />
+            <el-table-column prop="title" header-align="left" align="left" label="标题" :show-overflow-tooltip="true">
+                <template slot-scope="scope">
+                    <el-tag v-if="scope.row.is_sign" size="mini" type="primary" class="wl-margin-right-xs">报名</el-tag>{{scope.row.title}}
+                </template>
+            </el-table-column>
             <el-table-column prop="description" header-align="center" align="left" label="描述" :show-overflow-tooltip="true" />
             <el-table-column prop="is_top" width="100" align="center" label="类型">
                 <template slot-scope="scope">

@@ -71,8 +71,8 @@
             <el-table-column fixed="right" header-align="center" align="center" width="200" label="操作">
                 <template slot-scope="scope">
                     <!-- <el-button type="text" size="small" @click="handleShowDetail(scope.row)">详情</el-button> -->
-                    <el-button v-if="!scope.row.status" type="text" size="small" @click="handleDoConfirm(scope.row)">确认</el-button>
-                    <el-button v-if="isAuth('news:edit')" type="text" size="small" class="color-danger" @click="deleteHandle(scope.row)">删除</el-button>
+                    <el-button v-if="isAuth('sign:confirm')&&!scope.row.status" type="text" size="small" @click="handleDoConfirm(scope.row)">确认</el-button>
+                    <el-button v-if="isAuth('sign:delete')" type="text" size="small" class="color-danger" @click="deleteHandle(scope.row)">删除</el-button>
                 </template>
             </el-table-column>
         </el-table>
