@@ -9,7 +9,10 @@
 					<el-col :span="6" v-for="item in fileList">
 						<div class="sel-img-item">
 							<div class="relative">
-								<img v-if="item.mime.indexOf('image') > -1" class="sel-img-img pointer" :src="baseUrl+item.url" @click="handleSelect(item)" />
+								<img v-if="item.mime.indexOf('image') > -1" class="sel-img-img pointer" :src="attachmentPath+item.id" @click="handleSelect(item)" />
+								<div v-else-if="item.mime.indexOf('video') > -1" class="sel-img-img relative sel-img-noview pointer" @click="handleSelect(item)">
+									<video style="width: 100%;height: 100%;" :src="attachmentPath+item.id">your browser does not support the video tag</video>
+								</div>
 								<div v-else class="sel-img-img relative sel-img-noview pointer" @click="handleSelect(item)">
 									<span class="box-center no-desc">无可用预览</span>
 								</div>
@@ -79,7 +82,7 @@
 		data() {
 			return {
 				loader: null,
-				baseUrl: window.SITE_CONFIG.baseUrl,
+				attachmentPath: window.SITE_CONFIG.attachmentUrl,
 				loading: true,
 				showDialog: false,
 				checkList: [],
@@ -121,7 +124,7 @@
 						this.upload(blobInfo, (res)=>{
 							if (res && res.length > 0) {
 								let item = res[0]
-								success(window.SITE_CONFIG['baseUrl'] + item.url)
+								success(window.SITE_CONFIG['attachmentUrl'] + item.id)
 							}
 							
 						})
@@ -205,10 +208,11 @@
 				this.checkListItems.forEach(v => {
 					let elm
 					if (v.mime.indexOf('image') > -1) {
-						elm = '<img alt="'+v.name+'" height="'+(v.height||200)+'" width="'+(v.width||200)+'" src="'+this.baseUrl+v.url+'"/>'
+						elm = '<img alt="'+v.name+'" height="'+(v.height||200)+'" width="'+(v.width||200)+'" src="'+this.attachmentPath+v.id+'"/>'
 					} else if (v.mime.indexOf('video') > -1) {
-						elm = '<video src="'+this.baseUrl+v.url+'" controls="controls">your browser does not support the video tag</video>'
+						elm = '<video src="'+this.attachmentPath+v.id+'" controls="controls">your browser does not support the video tag</video>'
 					}
+						console.log(elm)
 					if (elm) {
 						editor.undoManager.transact(function() {
 							editor.execCommand('mceInsertContent', false, elm);

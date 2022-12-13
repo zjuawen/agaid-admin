@@ -61,7 +61,7 @@
             </el-table-column>
             <el-table-column prop="categories" width="180" align="center" label="分类">
                 <template slot-scope="scope">
-                    <el-tag v-for="item in scope.row.categories" size="mini" type="info" class="wl-margin-right-xs">{{item.name}}</el-tag>
+                    <el-tag v-if="scope.row.categories&&scope.row.categories.length>0" v-for="item in scope.row.categories" size="mini" type="info" class="wl-margin-right-xs">{{item.name}}</el-tag>
                 </template>
             </el-table-column>
             <el-table-column prop="status" header-align="center" align="center" width="100" label="状态">

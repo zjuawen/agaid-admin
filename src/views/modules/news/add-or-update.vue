@@ -15,7 +15,7 @@
                                 <el-radio-button v-for="item in typeDict" :label="item.code">{{item.value}}</el-radio-button>
                             </el-radio-group>
                         </el-form-item>
-                        <el-form-item label="分类" prop="categories">
+                        <el-form-item label="分类">
                             <el-cascader
                                 class="w-full"
                                 v-model="dataForm.categories"
@@ -154,9 +154,9 @@ export default {
                 type: [
                     { required: true, message: '请选择类型', trigger: 'blur' }
                 ],
-                categories: [
-                    { required: true, message: '请选择分类', trigger: 'blur' }
-                ]
+                // categories: [
+                //     { required: true, message: '请选择分类', trigger: 'blur' }
+                // ]
             }
         }
     },
@@ -302,9 +302,11 @@ export default {
                 if (valid) {
                     let submitData = JSON.parse(JSON.stringify(this.dataForm))
                     let categorys = []
-                    submitData.categories.forEach(v => {
-                        categorys = categorys.concat(v);
-                    })
+                    if (submitData.categories && submitData.categories.length > 0) {
+                        submitData.categories.forEach(v => {
+                            categorys = categorys.concat(v);
+                        })
+                    }
                     if (categorys && categorys.length > 0) {
                         categorys = Array.from(new Set(categorys))
                     }

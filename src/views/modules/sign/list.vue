@@ -35,12 +35,12 @@
             v-loading="dataListLoading"
             style="width: 100%;">
             <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
-            <el-table-column header-align="left" align="left" label="标题" width="400" :show-overflow-tooltip="true">
+            <el-table-column header-align="left" align="left" label="标题" :show-overflow-tooltip="true">
                 <template slot-scope="scope">
                     {{scope.row.news.title}}
                 </template>
             </el-table-column>
-            <el-table-column align="center" label="微信昵称" width="200">
+            <el-table-column align="center" label="微信昵称" width="100">
                 <template slot-scope="scope">
                     {{scope.row.customer.nickname||'-'}}
                 </template>
@@ -52,7 +52,7 @@
                     </div>
                 </template>
             </el-table-column>
-            <el-table-column align="center" label="状态" width="200">
+            <el-table-column align="center" label="状态" width="100">
                 <template slot-scope="scope">
                     <el-tag size="mini" class="wl-margin-right-xs" :type="scope.row.status?'success':'info'" >{{transDict('sign_status', scope.row.status)}}</el-tag>
                     
