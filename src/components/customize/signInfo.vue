@@ -51,7 +51,7 @@ export default {
                     let str = v.prefix + v.value + v.suffix
                     val.push(str)
                 })
-            } else if (item.type == "radio") {
+            } else if (item.type == "radio" && item.value != '' && item.value != undefined) {
                 let v = item.options[item.value]
                 if (v.type == 3) {
                     v.options.forEach(sub => {

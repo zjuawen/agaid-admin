@@ -5,6 +5,12 @@
                 <el-input v-model="queryParams.title" placeholder="标题" clearable></el-input>
             </el-form-item>
             <el-form-item>
+                <el-select v-model="queryParams.isExchange" clearable placeholder="报名类型">
+                    <el-option label="资讯报名" value="1"></el-option>
+                    <el-option label="兑换报名" value="2"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item>
                 <selectStatus v-model="queryParams.status" keyName="sign_status" placeholder="确认状态" />
             </el-form-item>
             <el-form-item label="创建时间" class="wl-margin-bottom-xs">
@@ -37,7 +43,7 @@
             <el-table-column  prop="id" label="ID" width="80" align="center"></el-table-column>
             <el-table-column header-align="left" align="left" label="标题" :show-overflow-tooltip="true">
                 <template slot-scope="scope">
-                    {{scope.row.news.title}}
+                    <el-tag v-if="scope.row.type==2" size="mini" class="wl-margin-right-xs" type="primary">兑换</el-tag>{{scope.row.type==2?scope.row.goods.name:scope.row.news.title}}
                 </template>
             </el-table-column>
             <el-table-column align="center" label="微信昵称" width="100">
@@ -103,7 +109,8 @@ export default {
                 title: '',
                 startTime: '',
                 endTime: '',
-                status: ''
+                status: '',
+                isExchange: ''
             },
             totalPage: 0,
             dataList: [],
@@ -128,6 +135,8 @@ export default {
             let params = {_start: (this.queryParams.page-1)*this.queryParams.size, _limit: this.queryParams.size, _sort: 'id:DESC' }
             if (this.queryParams.title) {
                 params['news.title_contains'] = this.queryParams.title
+                // params["_or[0][news.title_contains]"] = this.queryParams.title 
+                // params["_or[1][goods.name_contains]"] = this.queryParams.title
             }
             if (this.queryParams.startTime && this.queryParams.endTime && this.queryParams.startTime >= this.queryParams.endTime) {
                 this.$message.error('开始时间应小于结束时间')
@@ -135,6 +144,9 @@ export default {
             }
             if (this.queryParams.status !== '') {
                 params['status'] = this.queryParams.status
+            }
+            if (this.queryParams.isExchange !== '') {
+                params['type'] = this.queryParams.isExchange
             }
             if (this.queryParams.startTime) {
                 params['created_at_gte'] = this.queryParams.startTime
@@ -187,7 +199,7 @@ export default {
         },
         // 删除
         deleteHandle (row) {
-            this.$confirm(`确定要删除该资讯吗?`, '提示', {
+            this.$confirm(`确定要删除该报名吗?`, '提示', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
@@ -195,6 +207,9 @@ export default {
                 this.$http.request(['signs_delete', row.id], {}, false, true).then(({data}) => {
                     if (data && data.id) {
                         this.$message.success('删除成功')
+                        if (row.type == 2) {
+                            this.handleExchange({id: row.goods.id, action: -1, userId: row.user.id})
+                        }
                         this.getDataList(true)
                     } else {
                         this.$message.error(data.msg)

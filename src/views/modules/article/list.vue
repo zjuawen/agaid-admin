@@ -255,7 +255,7 @@ export default {
 
             if (this.cachedRow == 'batch') {
                 this.dataListSelections.forEach((v, k) => {
-                    this.handleSubmitAuth(v.id, isPass, () => {
+                    this.handleSubmitAuth(v, isPass, () => {
                         if (k == (this.dataListSelections.length - 1)) {
                             this.$message.success('操作成功')
                             this.$set(this, 'showAuthForm', false)
@@ -265,22 +265,25 @@ export default {
                     })
                 })
             } else {
-                this.handleSubmitAuth(this.cachedRow.id, isPass, false)
+                this.handleSubmitAuth(this.cachedRow, isPass, false)
             }
 
             
         },
-        handleSubmitAuth(id, isPass, callback) {
+        handleSubmitAuth(item, isPass, callback) {
             let submitData = {
                 state: isPass ? 1 : 2,
                 auth_content: this.authContent
             }
             this.authLoading = true
-            this.$http.request(['articles_update', id], submitData, false, true).then(({data}) => {
+            this.$http.request(['articles_update', item.id], submitData, false, true).then(({data}) => {
                 if (data && data.id) {
                     if (!callback) {
                         this.$message.success('操作成功')
                         this.$set(this, 'showAuthForm', false)
+                        if (item.type == 2 && isPass) {
+                            this.handleAddIntegral(item)
+                        }
                         this.getDataList()
                     }
                 } else {
@@ -292,6 +295,16 @@ export default {
                 }
                 callback && callback()
             })
+        },
+        handleAddIntegral(item) {
+            let dataForm = {
+                userId: item.author.id,
+                type: 6,
+                action: 1,
+                desc: '',
+                target: item.id
+            }
+            this.$http.request('integrals_add', dataForm, false, true).then(({data}) => {})
         },
         // 删除
         deleteHandle (row, isDelete) {

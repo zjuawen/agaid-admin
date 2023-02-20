@@ -189,10 +189,12 @@
         <el-drawer :visible.sync="showArticleDetail" title="详情" direction="rtl" size="800px" custom-class="user-drawer">
             <div class="flex flex-col h-full wl-padding-bottom-sm wl-padding-horizontal-sm" v-loading="replyLoading">
                 <el-card class="box-border-none wl-margin-top-xs" shadow="never">
-                    <div class="text-h3 flex flex-ai-center pointer" @click="showArticleDetail=false;$router.push({name: 'article-detail', query: {id: cachedRow.id}})">
+                    <div class="text-h3 flex flex-ai-center">
                         <i class="el-icon-question color-gray"></i>
                         <div class="flex-main">&nbsp;{{cachedRow.description||''}}&nbsp;</div>
-                        <i class="el-icon-arrow-right color-gray"></i>
+                    </div>
+                    <div v-if="cachedRow.images&&cachedRow.images.length>0" class="flex flex-ai-end wl-margin-top-sm">
+                         <el-image v-for="file in cachedRow.images" class="wl-margin-right-xs box-radius" style="width: 60px; height: 60px" fit="cover" :src="attachmentPath+file.id" :preview-src-list="imagePreview"></el-image>
                     </div>
                 </el-card>
                 <div class="flex-main wl-padding-vertical-sm wl-padding-right-sm relative" style="overflow-y: auto;">
@@ -201,8 +203,11 @@
                             <i class="el-icon-s-claim color-gray"></i>
                             <div class="flex-main" style="line-height: 1.4;">
                                 &nbsp;{{cachedRow.reply_content||''}}&nbsp;
-                                <i v-if="canReply" class="color-success el-icon-edit pointer" @click="replyContent=cachedRow.reply_content;replyTypeEdit=true"></i>
+                                <i v-if="canReply" class="color-success el-icon-edit pointer" @click="handleEditReply"></i>
                             </div>
+                        </div>
+                        <div v-if="cachedRow.reply_images&&cachedRow.reply_images.length>0" class="flex flex-ai-end wl-margin-top-sm">
+                             <el-image v-for="file in cachedRow.reply_images" class="wl-margin-right-xs box-radius" style="width: 60px; height: 60px" fit="cover" :src="attachmentPath+file.id" :preview-src-list="imagePreviewRow"></el-image>
                         </div>
                     </el-card>
                     <div v-else class="box-center">
@@ -214,6 +219,38 @@
                     <el-form ref="replyForm">
                         <el-form-item>
                             <el-input v-model="replyContent" type="textarea" :rows="6" placeholder="请输入回复内容"></el-input>
+                        </el-form-item>
+                        <el-form-item>
+                            <div class="flex flex-ai-end">
+                                <el-upload
+                                    class="inline relative flow-hide"
+                                    name="files"
+                                    accept="image/*"
+                                    list-type="picture-card"
+                                    :multiple="true"
+                                    :action="uploadAction"
+                                    :headers="uploadHeader"
+                                    :data="uploadData"
+                                    :on-success="handleUploadImageCallback"
+                                    :file-list="replyImages">
+                                    <i slot="default" class="el-icon-plus"></i>
+                                    <div slot="file" slot-scope="{file}" class="w-full h-full video-file-box">
+                                        <el-image 
+                                            :ref="'file'+file.id"
+                                            class="el-upload-list__item-thumbnail"
+                                            fit="cover"
+                                            :src="attachmentPath + file.id" />
+                                        <span class="el-upload-list__item-actions">
+                                            <span class="el-upload-list__item-preview" @click="handlePreview(file)">
+                                                <i class="el-icon-zoom-in"></i>
+                                            </span>
+                                            <span class="el-upload-list__item-delete" @click="handleRemoveImage(file)">
+                                                <i class="el-icon-delete"></i>
+                                            </span>
+                                        </span>
+                                    </div>
+                                </el-upload>
+                            </div>
                         </el-form-item>
                         <el-form-item class="text-right">
                             <el-button :loading="replySubmitLoading" @click="showArticleDetail = false">关 闭</el-button>
@@ -259,7 +296,8 @@ export default {
             replyLoading: false,
             replySubmitLoading: false,
             replyList: [],
-            replyContent: ''
+            replyContent: '',
+            replyImages: []
         }
     },
     components: {
@@ -275,6 +313,20 @@ export default {
             let items = []
             if (this.cachedArticle && this.cachedArticle.images && this.cachedArticle.images.length > 0) {
                 items = this.cachedArticle.images.map(v => { return this.attachmentPath+v.id })
+            }
+            return items
+        },
+        imagePreview() {
+            let items = []
+            if (this.cachedRow && this.cachedRow.images && this.cachedRow.images.length > 0) {
+                items = this.cachedRow.images.map(v => { return this.attachmentPath+v.id })
+            }
+            return items
+        },
+        imagePreviewRow() {
+            let items = []
+            if (this.cachedRow && this.cachedRow.reply_images && this.cachedRow.reply_images.length > 0) {
+                items = this.cachedRow.reply_images.map(v => { return this.attachmentPath+v.id })
             }
             return items
         }
@@ -441,6 +493,32 @@ export default {
                 }
             })
         },
+        handleEditReply() {
+            this.replyContent = this.cachedRow.reply_content;
+            this.replyImages = this.cachedRow.reply_images || [];
+            this.replyTypeEdit = true
+        },
+        // 上传完成回调 - 图片
+        handleUploadImageCallback(res, file, fileList) {
+            if (!this.replyImages) {
+                this.$set(this, 'replyImages', [])
+            }
+            if (res && res.length > 0) {
+                this.replyImages.push(...res)
+            }
+        },
+        // 删除图片
+        handleRemoveImage(file, fileList) {
+            let idx = this.replyImages.findIndex(val => {return val.id == file.id })
+            if (idx > -1) {
+                this.replyImages.splice(idx, 1)
+            }
+        },
+        // 图片预览
+        handlePreview(file) {
+            console.log(this.$refs['file'+file.id])
+            this.$refs['file'+file.id].showViewer = true
+        },
         // 回复
         handleDoReply() {
             if (this.replySubmitLoading) {
@@ -450,8 +528,15 @@ export default {
                 this.$message.error('请填写您的回复内容')
                 return
             }
+            let sdata = { reply_content: this.replyContent}
+            if (this.replyImages && this.replyImages.length > 0) {
+                sdata['reply_images'] = []
+                this.replyImages.forEach(file => {
+                    sdata.reply_images.push(file)
+                })
+            }
             this.replySubmitLoading = true
-            this.$http.request(['articles_update', this.cachedRow.id], { reply_content: this.replyContent}, false, true).then(({data}) => {
+            this.$http.request(['articles_update', this.cachedRow.id], sdata, false, true).then(({data}) => {
                 if (data && data.id) {
                     this.$message.success('回复成功')
                     this.$set(this.cachedRow, 'reply_content', this.replyContent)

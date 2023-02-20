@@ -14,6 +14,12 @@
                 <categories ref="categories" placeholder="分类" v-model="queryParams.categories" mode="cascader" type="1" :level="3" />
             </el-form-item>
             <el-form-item>
+                <el-select v-model="queryParams.isSign" clearable placeholder="开启报名">
+                    <el-option label="是" value="1"></el-option>
+                    <el-option label="否" value="0"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item>
                 <el-select v-model="queryParams.isTop" clearable placeholder="是否置顶">
                     <el-option label="是" value="1"></el-option>
                     <el-option label="否" value="0"></el-option>
@@ -129,6 +135,7 @@ export default {
                 size: 10,
                 title: '',
                 isTop: null,
+                isSign: null,
                 publish: null,
                 startTime: '',
                 endTime: '',
@@ -167,6 +174,9 @@ export default {
             }
             if (this.queryParams.categories) {
                 params['categories_in'] = this.queryParams.categories
+            }
+            if (this.queryParams.isSign != null) {
+                params['is_sign'] = this.queryParams.isSign
             }
             if (this.queryParams.isTop != null) {
                 params['is_top'] = this.queryParams.isTop

@@ -25,6 +25,7 @@ const urlConfig = {
   dict_list:                ['', '/dicts', methods.GET],
   dict_count:               ['', '/dicts/count', methods.GET],
   dict_info:                ['', '/dicts/${0}', methods.GET],
+  dict_update:              ['', '/dicts/${0}', methods.PUT],
   dict_save:                ['', '/dicts', methods.POST],
   dict_delete:              ['', '/dicts/${0}', methods.DELETE],
 
@@ -146,6 +147,32 @@ const urlConfig = {
   messages_save:             ['', '/messages', methods.POST],
   messages_update:           ['', '/messages/${0}', methods.PUT],
   messages_delete:           ['', '/messages/${0}', methods.DELETE],
+
+  integrals_list:             ['', '/integrals', methods.GET],
+  integrals_count:            ['', '/integrals/count', methods.GET],
+  integrals_info:             ['', '/integrals/${0}', methods.GET],
+  integrals_add:              ['', '/integrals/add', methods.POST],
+  integrals_save:             ['', '/integrals', methods.POST],
+  integrals_update:           ['', '/integrals/${0}', methods.PUT],
+  integrals_delete:           ['', '/integrals/${0}', methods.DELETE],
+
+  exchangegoods_list:              ['', '/exchangegoods', methods.GET],
+  exchangegoods_count:             ['', '/exchangegoods/count', methods.GET],
+  exchangegoods_info:              ['', '/exchangegoods/${0}', methods.GET],
+  exchangegoods_save:              ['', '/exchangegoods', methods.POST],
+  exchangegoods_update:            ['', '/exchangegoods/${0}', methods.PUT],
+  // exchangegoods_delete:            ['', '/exchangegoods/${0}', methods.DELETE],
+  exchangegoods_publish:           ['', '/exchangegoods/publish/${0}', methods.POST],
+  exchangegoods_unpublish:         ['', '/exchangegoods/unpublish/${0}', methods.POST],
+  exchangegoods_exchange:      ['', '/exchangegoods/exchange', methods.POST],
+
+
+  exchangeorders_list:              ['', '/exchangeorders', methods.GET],
+  exchangeorders_count:             ['', '/exchangeorders/count', methods.GET],
+  exchangeorders_info:              ['', '/exchangeorders/${0}', methods.GET],
+  exchangeorders_save:              ['', '/exchangeorders', methods.POST],
+  exchangeorders_update:            ['', '/exchangeorders/${0}', methods.PUT],
+  exchangeorders_delete:            ['', '/exchangeorders/${0}', methods.DELETE],
 
 }
 

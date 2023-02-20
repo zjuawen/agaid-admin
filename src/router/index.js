@@ -46,6 +46,9 @@ const mainRoutes = {
     { path: '/bulletin-edit', component: _import('modules/bulletin/edit'), name: 'bulletin-edit', meta: { title: '编辑公告', isTab: true } },
     { path: '/professor-add', component: _import('modules/professor/edit'), name: 'professor-add', meta: { title: '新增专家', isTab: true } },
     { path: '/professor-edit', component: _import('modules/professor/edit'), name: 'professor-edit', meta: { title: '编辑专家', isTab: true } },
+    { path: '/integral-list', component: _import('modules/integral/list'), name: 'integral-list', meta: { title: '积分记录', isTab: true } },
+    { path: '/exchange-goods-add', component: _import('modules/exchange/goods-add-or-update'), name: 'exchange-goods-add', meta: { title: '新增物品', isTab: true } },
+    { path: '/exchange-goods-edit', component: _import('modules/exchange/goods-add-or-update'), name: 'exchange-goods-edit', meta: { title: '编辑物品', isTab: true } },
   ],
   beforeEnter (to, from, next) {
     let token = Vue.cookie.get('AGAID_WEB_TOKEN')
@@ -176,7 +179,9 @@ function fnAddDynamicMenuRoutes (menuList = [], routes = []) {
       } else {
         try {
           route['component'] = _import(`modules/${menuList[i].url}`) || null
-        } catch (e) {}
+        } catch (e) {
+          console.log(e);
+        }
       }
       routes.push(route)
     }

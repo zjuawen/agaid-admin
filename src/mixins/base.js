@@ -51,6 +51,11 @@ export const base = {
         this.mediaAccept = accept || ''
         this.showMedia = true
     },
+    handleExchange(params, callback) {
+        this.$http.request('exchangegoods_exchange', params, false, true).then(({data}) => {
+            callback && callback(data)
+        })
+    },
     // 媒体库选择
     handleMediaCallback(file) {
         if (this.mediaKey) {

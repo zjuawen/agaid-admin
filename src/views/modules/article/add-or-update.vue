@@ -277,8 +277,6 @@ export default {
         },
         // 图片预览
         handlePreview(file) {
-
-            console.log(this.$refs['file'+file.id])
             this.$refs['file'+file.id].showViewer = true
             // this.previewPath = this.attachmentPath + file.id
             // this.$refs.previewEl.$el.firstChild.click()
