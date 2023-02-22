@@ -311,10 +311,10 @@ export default {
                         categorys = Array.from(new Set(categorys))
                     }
                     submitData.categories = categorys
-                    if (!submitData.image) {
-                        this.$message.error('请上传封面图')
-                        return
-                    }
+                    // if (!submitData.image) {
+                    //     this.$message.error('请上传封面图')
+                    //     return
+                    // }
                     if (submitData.type == 2 && !submitData.video) {
                         this.$message.error('请上传视频')
                         return
