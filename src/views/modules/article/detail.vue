@@ -118,7 +118,8 @@ export default {
                 images: [],
                 videos: [],
                 author: {},
-                professor: {}
+                professor: {},
+                customer: {}
             }
         }
     },

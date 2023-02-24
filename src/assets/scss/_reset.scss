@@ -10,6 +10,24 @@
 			height: 100px;
 		}
 	}
+
+	&-dragger {
+		width: 100%;
+		height: 100%;
+	}
+}
+
+.cover-thumb {
+	.el-upload {
+		width: 300px;
+		height: 225px;
+	}
+	&.avatar-thumb {
+		.el-upload {
+			width: 225px;
+			height: 225px;
+		}
+	}
 }
 
 .el-image {

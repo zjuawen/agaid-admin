@@ -48,10 +48,11 @@
                     <el-card class="wl-margin-bottom-sm" :body-style="{padding: '10px'}">
                         <div slot="header" class="flex flex-ai-center">
                             <span class="flex-main">封面图</span>
+                            <el-button class="pull-right wl-padding-0" type="text" @click="handleRemove">清除</el-button>
                             <el-button class="pull-right wl-padding-0" type="text" @click="handleShowMedia('image', 'image')">媒体库</el-button>
                         </div>
                         <el-form-item prop="image" label-width="0" class="wl-margin-bottom-0">
-                            <el-upload
+                            <!-- <el-upload
                                 class="uploader flow-hide"
                                 name="files"
                                 accept="image/*"
@@ -68,6 +69,30 @@
                                     fit="contain"
                                     :src="attachmentPath + dataForm.image.id"  />
                                 <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
+                            </el-upload> -->
+                            <el-upload
+                                v-loading="uploadLoading.image"
+                                element-loading-text="上传中"
+                                class="flow-hide text-center cover-thumb"
+                                name="files"
+                                accept="image/*"
+                                drag
+                                :action="uploadAction"
+                                :headers="uploadHeader"
+                                :data="uploadData"
+                                :on-preview="handlePreview"
+                                :on-remove="handleRemove"
+                                :on-progress="handleUploadImageProgress"
+                                :on-success="handleUploadCallback">
+                                <el-image 
+                                    v-if="dataForm.image&&dataForm.image.id"
+                                    class="w-full h-full"
+                                    fit="cover"
+                                    :src="attachmentPath + dataForm.image.id"  />
+                                <template v-else>
+                                    <i class="el-icon-upload"></i>
+                                    <div class="el-upload__text">将文件拖到此处，或<br /><em>点击上传</em></div>
+                                </template>
                             </el-upload>
                         </el-form-item>
                     </el-card>
@@ -78,7 +103,7 @@
                             <el-button class="pull-right wl-padding-0" type="text" @click="handleShowMedia('video', 'video')">媒体库</el-button>
                         </div>
                         <el-form-item prop="image" label-width="0" class="wl-margin-bottom-0">
-                            <el-upload
+                            <!-- <el-upload
                                 class="uploader flow-hide"
                                 name="files"
                                 accept="video/*"
@@ -88,9 +113,33 @@
                                 :show-file-list="false"
                                 :on-preview="handlePreview"
                                 :on-remove="handleRemove"
+                                :on-progress="handleUploadVideoProgress"
                                 :on-success="handleUploadVideoCallback">
                                 <video v-if="dataForm.video&&dataForm.video.id" class="el-upload-list__item-thumbnail w-full h-full" :ref="'video_'+dataForm.video.id" :src="attachmentPath+dataForm.video.id" />
                                 <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
+                            </el-upload> -->
+                            <el-upload
+                                v-loading="uploadLoading.video"
+                                element-loading-text="上传中"
+                                class="flow-hide text-center cover-thumb"
+                                name="files"
+                                accept="video/*"
+                                drag
+                                :action="uploadAction"
+                                :headers="uploadHeader"
+                                :data="uploadData"
+                                :on-remove="handleRemoveVideo"
+                                :on-progress="handleUploadVideoProgress"
+                                :on-success="handleUploadVideoCallback">
+                                <video 
+                                    v-if="dataForm.video&&dataForm.video.id" 
+                                    class="el-upload-list__item-thumbnail w-full h-full" 
+                                    :ref="'video_'+dataForm.video.id" 
+                                    :src="attachmentPath+dataForm.video.id" />
+                                <template v-else>
+                                    <i class="el-icon-upload"></i>
+                                    <div class="el-upload__text">将文件拖到此处，或<br /><em>点击上传</em></div>
+                                </template>
                             </el-upload>
                         </el-form-item>
                     </el-card>
@@ -274,18 +323,12 @@ export default {
                 }
             })
         },
-        // 上传完成回调
+        // 上传完成回调-图片
         handleUploadCallback(res, file, fileList) {
+            this.$set(this.uploadLoading, 'image', false)
             if (res && res.length > 0) {
                 let file = res[0]
                 this.$set(this.dataForm, 'image', file)
-            }
-        },
-        // 上传完成回调
-        handleUploadVideoCallback(res, file, fileList) {
-            if (res && res.length > 0) {
-                let file = res[0]
-                this.$set(this.dataForm, 'video', file)
             }
         },
         // 图片预览
@@ -295,6 +338,18 @@ export default {
         // 删除图片
         handleRemove(file, fileList) {
             this.$set(this.dataForm, 'image', {})
+        },
+        // 上传完成回调-视频
+        handleUploadVideoCallback(res, file, fileList) {
+            this.$set(this.uploadLoading, 'video', false)
+            if (res && res.length > 0) {
+                let file = res[0]
+                this.$set(this.dataForm, 'video', file)
+            }
+        },
+        // 删除视频
+        handleRemoveVideo(file, fileList) {
+            this.$set(this.dataForm, 'video', {})
         },
         // 表单提交
         dataFormSubmit () {
@@ -315,7 +370,7 @@ export default {
                     //     this.$message.error('请上传封面图')
                     //     return
                     // }
-                    if (submitData.type == 2 && !submitData.video) {
+                    if (submitData.type == 2 && (!submitData.video || !submitData.video.id)) {
                         this.$message.error('请上传视频')
                         return
                     }

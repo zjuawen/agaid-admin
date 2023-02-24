@@ -5,16 +5,19 @@
         @close="closeHandle"
         :visible.sync="visible">
         <el-upload
+            v-loading="uploadLoading.image"
+            element-loading-text="上传中"
+            class="flow-hide text-center cover-thumb"
             drag
+            multiple
             name="files"
             :action="uploadAction"
             :headers="uploadHeader"
             :data="$parent.uploadData"
             :before-upload="beforeUploadHandle"
+            :on-progress="handleUploadImageProgress"
             :on-success="successHandle"
-            multiple
-            :file-list="fileList"
-            style="text-align: center;">
+            :file-list="fileList">
             <i class="el-icon-upload"></i>
             <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         </el-upload>
@@ -22,7 +25,9 @@
 </template>
 
 <script>
+import { base } from '@/mixins/base'
 export default {
+    mixins: [ base ],
     data () {
         return {
             visible: false,
@@ -49,6 +54,7 @@ export default {
         },
         // 上传成功
         successHandle (response, file, fileList) {
+            this.$set(this.uploadLoading, 'image', false)
             this.fileList = fileList
             this.successNum++
             if (response && response.length > 0) {

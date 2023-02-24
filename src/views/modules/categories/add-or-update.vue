@@ -15,25 +15,25 @@
             <el-form-item label="缩略图" prop="thumb">
                 <div class="flex flex-ai-end">
                     <el-upload
+                        v-loading="uploadLoading.image"
+                        element-loading-text="上传中"
                         class="inline relative flow-hide"
                         name="files"
                         accept="image/*"
-                        list-type="picture-card"
+                        list-type="picture"
+                        :limit="1"
                         :action="uploadAction"
                         :headers="uploadHeader"
                         :data="uploadData"
-                        :show-file-list="false"
-                        :on-preview="handlePreview"
                         :on-remove="handleRemove"
-                        :on-success="handleUploadCallback">
-                        <el-image 
-                            v-if="dataForm.thumb&&dataForm.thumb.id"
-                            class="w-full h-full"
-                            fit="cover"
-                            :src="attachmentPath + dataForm.thumb.id"  />
-                        <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
+                        :on-progress="handleUploadImageProgress"
+                        :on-success="handleUploadCallback"
+                        :file-list="thumbList">
+                        <el-button size="small" type="primary">点击上传</el-button>
+                        <div slot="tip" class="el-upload__tip">
+                            或从<el-button class="" type="text" @click="handleShowMedia('thumb', 'image')">媒体库</el-button>选择
+                        </div>
                     </el-upload>
-                    <el-button class="wl-padding-0 wl-margin-left-sm" type="text" @click="handleShowMedia('thumb', 'image')">媒体库</el-button>
                 </div>
             </el-form-item>
             <el-form-item label="排序" prop="sort">
@@ -78,6 +78,14 @@ export default {
             }
         }
     },
+    computed: {
+        thumbList() {
+            if (this.dataForm.thumb && this.dataForm.thumb.id) {
+                return [this.dataForm.thumb]
+            }
+            return []
+        }
+    },
     created () {},
     methods: {
         init (id) {
@@ -89,6 +97,9 @@ export default {
                 if (this.dataForm.id) {
                     // 修改
                     this.$http.request(['category_info', this.dataForm.id]).then(({data}) => {
+                        if (data.thumb && data.thumb.id) {
+                            data.thumb.url = this.attachmentPath + data.thumb.id
+                        }
                         if (data.parent) {
                             data.parent = data.parent.id + ''
                         }
@@ -115,14 +126,21 @@ export default {
         },
         // 媒体库选择
         handleMediaCallback(file) {
+            console.log(this.mediaKey, file)
             if (this.mediaKey) {
+                file.url = this.attachmentPath + file.id
                 this.$set(this.dataForm, this.mediaKey, file)
             }
+            this.$nextTick(() => {
+                console.log(this.thumbList)
+            })
         },
         // 上传完成回调
         handleUploadCallback(res, file, fileList) {
+            this.$set(this.uploadLoading, 'image', false)
             if (res && res.length > 0) {
                 let file = res[0]
+                file.url = this.attachmentPath + file.id
                 this.$set(this.dataForm, 'thumb', file)
             }
         },

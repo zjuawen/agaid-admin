@@ -36,26 +36,34 @@
                     <el-card class="wl-margin-bottom-sm" :body-style="{padding: '10px'}">
                         <div slot="header" class="flex flex-ai-center">
                             <span class="flex-main">专家头像</span>
+                            <el-button class="pull-right wl-padding-0" type="text" @click="handleRemove">清除</el-button>
                             <el-button class="pull-right wl-padding-0" type="text" @click="handleShowMedia('image', 'image')">媒体库</el-button>
                         </div>
-                        <el-form-item prop="image" class="wl-margin-bottom-0">
-                            <div class="flex flex-ai-center flex-jc-center">
+                        <el-form-item prop="image" label-width="0" class="wl-margin-bottom-0">
                                 <el-upload
-                                    class="inline relative flow-hide"
+                                    v-loading="uploadLoading.image"
+                                    element-loading-text="上传中"
+                                    class="flow-hide text-center cover-thumb avatar-thumb"
                                     name="files"
                                     accept="image/*"
-                                    list-type="picture-card"
+                                    drag
                                     :action="uploadAction"
                                     :headers="uploadHeader"
                                     :data="uploadData"
-                                    :show-file-list="false"
                                     :on-preview="handlePreview"
                                     :on-remove="handleRemove"
+                                    :on-progress="handleUploadImageProgress"
                                     :on-success="handleUploadCallback">
-                                    <img v-if="dataForm.image&&dataForm.image.id" :src="attachmentPath+dataForm.image.id" class="w-full h-full" style="object-fit: cover;">
-                                    <i v-else class="el-icon-plus text-50 color-gray box-center"></i>
+                                    <el-image 
+                                        v-if="dataForm.image&&dataForm.image.id"
+                                        class="w-full h-full"
+                                        fit="cover"
+                                        :src="attachmentPath + dataForm.image.id"  />
+                                    <template v-else>
+                                        <i class="el-icon-upload"></i>
+                                        <div class="el-upload__text">将文件拖到此处，或<br /><em>点击上传</em></div>
+                                    </template>
                                 </el-upload>
-                            </div>
                         </el-form-item>
                     </el-card>
                     <el-card label="信息" class="wl-margin-bottom-sm">
@@ -165,6 +173,7 @@ export default {
         },
         // 上传完成回调
         handleUploadCallback(res, file, fileList) {
+            this.$set(this.uploadLoading, 'image', false)
             if (res && res.length > 0) {
                 let file = res[0]
                 this.$set(this.dataForm, 'image', file)

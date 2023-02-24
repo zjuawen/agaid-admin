@@ -13,6 +13,10 @@ export const base = {
         'fileInfo': JSON.stringify({alternativeText: 'webadmin', caption: 'webadmin'}),
         'path': ('webadmin/'+this.handleFormatDate(new Date(), 'date-upload'))
       },
+      uploadLoading: {
+        image: false,
+        video: false
+      },
       dictKey: 'dict_',
       dictData: {},
       authStatusCls: ['info', 'success', 'warning'],
@@ -60,6 +64,19 @@ export const base = {
     handleMediaCallback(file) {
         if (this.mediaKey) {
             this.$set(this.dataForm, this.mediaKey, file)
+        }
+    },
+    progressFormat(percentage) {
+      return percentage >= 100 ? '100%' : `${percentage}%`;
+    },
+    handleUploadImageProgress(event, file, fileList) {
+        if (event.percent>=100) {
+            this.$set(this.uploadLoading, 'image', true)
+        }
+    },
+    handleUploadVideoProgress(event, file, fileList) {
+        if (event.percent>=100) {
+            this.$set(this.uploadLoading, 'video', true)
         }
     },
     // 获取字典

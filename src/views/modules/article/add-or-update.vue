@@ -24,23 +24,31 @@
                         <el-form-item label="帖子图片" prop="images">
                             <div slot="label" class="">
                                 <span>帖子图片</span>
-                                <el-button class="wl-padding-0 wl-margin-left-sm" type="text" @click="handleShowMedia('images', 'image')">媒体库</el-button>
                             </div>
                             <div class="flex flex-ai-end">
                                 <el-upload
+                                    v-loading="uploadLoading.image"
+                                    element-loading-text="上传中"
                                     class="inline relative flow-hide"
                                     name="files"
                                     accept="image/*"
-                                    list-type="picture-card"
+                                    list-type="picture"
                                     :multiple="true"
                                     :action="uploadAction"
                                     :headers="uploadHeader"
                                     :data="uploadData"
+                                    :on-remove="handleRemoveImage"
+                                    :on-progress="handleUploadImageProgress"
                                     :on-success="handleUploadImageCallback"
                                     :file-list="dataForm.images">
-                                    <i slot="default" class="el-icon-plus"></i>
+                                    <el-button size="small" type="primary">点击上传</el-button>
+                                    <div slot="tip" class="el-upload__tip">
+                                        或从<el-button class="" type="text" @click="handleShowMedia('images', 'image')">媒体库</el-button>选择
+                                    </div>
+                                    <!-- <i slot="default" class="el-icon-plus"></i>
                                     <div slot="file" slot-scope="{file}" class="w-full h-full video-file-box">
                                         <el-image 
+                                            v-if="file.id"
                                             :ref="'file'+file.id"
                                             class="el-upload-list__item-thumbnail"
                                             fit="cover"
@@ -54,29 +62,46 @@
                                                 <i class="el-icon-delete"></i>
                                             </span>
                                         </span>
-                                    </div>
+                                    </div> -->
                                 </el-upload>
                             </div>
                         </el-form-item>
                         <el-form-item label="帖子视频" prop="videos">
                             <div slot="label" class="">
                                 <span>帖子视频</span>
-                                <el-button class="wl-padding-0 wl-margin-left-sm" type="text" @click="handleShowMedia('videos', 'video')">媒体库</el-button>
                             </div>
                             <div class="flex flex-ai-end">
                                 <el-upload
+                                    v-loading="uploadLoading.video"
+                                    element-loading-text="上传中"
                                     class="inline relative flow-hide"
                                     name="files"
                                     accept="video/*"
-                                    list-type="picture-card"
+                                    list-type="picture"
                                     :multiple="true"
                                     :action="uploadAction"
                                     :headers="uploadHeader"
                                     :data="uploadData"
                                     :on-remove="handleRemoveVideo"
+                                    :on-progress="handleUploadVideoProgress"
                                     :on-success="handleUploadVideoCallback"
                                     :file-list="dataForm.videos">
-                                    <i slot="default" class="el-icon-plus"></i>
+                                    <el-button size="small" type="primary">点击上传</el-button>
+                                    <div slot="tip" class="el-upload__tip">
+                                        或从<el-button class="" type="text" @click="handleShowMedia('videos', 'video')">媒体库</el-button>选择
+                                    </div>
+                                    <template slot="file" slot-scope="{file}" >
+                                        <video class="el-upload-list__item-thumbnail" :ref="'file'+file.id" :src="file.url" />
+                                        <a class="el-upload-list__item-name">
+                                            <i class="el-icon-document"></i>{{file.name}}
+                                        </a>
+                                        <label class="el-upload-list__item-status-label">
+                                            <i class="el-icon-upload-success el-icon-check"></i>
+                                        </label>
+                                        <i class="el-icon-close" @click="handleRemoveVideo(file)"></i>
+                                        <i class="el-icon-close-tip">按 delete 键可删除</i>
+                                    </template>
+                                    <!-- <i slot="default" class="el-icon-plus"></i>
                                     <div slot="file" slot-scope="{file}" class="w-full h-full video-file-box">
                                         <video class="el-upload-list__item-thumbnail" :ref="'file'+file.id" :src="attachmentPath + file.id" />
                                         <span class="el-upload-list__item-actions">
@@ -87,7 +112,7 @@
                                                 <i class="el-icon-delete"></i>
                                             </span>
                                         </span>
-                                    </div>
+                                    </div> -->
                                 </el-upload>
                             </div>
                         </el-form-item>
@@ -240,25 +265,36 @@ export default {
                 this.$set(this.dataForm, this.mediaKey, [])
             }
             if (files && files.length > 0) {
-                this.dataForm[this.mediaKey].push(...files)
+                files.forEach(file => {
+                    file.url = this.attachmentPath + file.id
+                    this.dataForm[this.mediaKey].push(file)
+                })
             }
         },
         // 上传完成回调 - 图片
         handleUploadImageCallback(res, file, fileList) {
+            this.$set(this.uploadLoading, 'image', false)
             if (!this.dataForm.images) {
                 this.$set(this.dataForm, 'images', [])
             }
             if (res && res.length > 0) {
-                this.dataForm.images.push(...res)
+                res.forEach(file => {
+                    file.url = this.attachmentPath + file.id
+                    this.dataForm.images.push(file)
+                })
             }
         },
         // 上传完成回调 - 视频
         handleUploadVideoCallback(res, file, fileList) {
+            this.$set(this.uploadLoading, 'video', false)
             if (!this.dataForm.videos) {
                 this.$set(this.dataForm, 'videos', [])
             }
             if (res && res.length > 0) {
-                this.dataForm.videos.push(...res)
+                res.forEach(file => {
+                    file.url = this.attachmentPath + file.id
+                    this.dataForm.videos.push(file)
+                })
             }
         },
         // 删除图片
