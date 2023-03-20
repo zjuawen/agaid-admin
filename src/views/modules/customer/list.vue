@@ -46,13 +46,13 @@
                         class="box-round"
                         style="width: 50px; height: 50px"
                         fit="cover"
-                        :src="scope.row.customer.avatar" 
-                        :preview-src-list="[scope.row.customer.avatar]" />
+                        :src="handleSetAttachmentPath(scope.row.customer.avatar)" 
+                        :preview-src-list="[handleSetAttachmentPath(scope.row.customer.avatar)]" />
                     <span v-else>无</span>
                 </template>
             </el-table-column>
             <el-table-column prop="customer.name" header-align="center" align="center" width="120" label="姓名" />
-            <el-table-column prop="customer.phone" header-align="center" align="center" label="电话" />
+            <!-- <el-table-column prop="customer.phone_number" header-align="center" align="center" label="电话" /> -->
             <el-table-column prop="points" header-align="center" align="center" label="积分" />
             <el-table-column header-align="center" align="center" width="180" label="创建时间">
                 <template slot-scope="scope">
@@ -62,6 +62,7 @@
             <el-table-column fixed="right" header-align="center" align="center" width="150" label="操作">
                 <template slot-scope="scope">
                     <el-button type="text" size="small" @click="handleShow(scope.row.id)">积分变更</el-button>
+                    <el-button type="text" size="small" @click="handleShowRecord(scope.row.customer.nickname)">积分记录</el-button>
                    <!--  <el-button v-if="!scope.row.blocked" class="color-danger" type="text" size="small" @click="deleteHandle(scope.row, 1)">禁用</el-button>
                     <el-button v-else type="text" class="color-success" size="small" @click="deleteHandle(scope.row, 0)">启用</el-button> -->
                 </template>
@@ -89,6 +90,7 @@
                     <el-select v-model="dataForm.type" clearable placeholder="积分类型">
                         <el-option
                             v-for="item in typeDict"
+                            v-if="item.code!=8"
                             :key="item.id"
                             :label="item.value"
                             :value="item.code">
@@ -226,6 +228,9 @@ export default {
                 desc: ''
             }
             this.showEdit = true
+        },
+        handleShowRecord(nickname) {
+            this.$router.push({name: 'integral-list', params: {nickname: nickname}})
         },
         dataFormSubmit() {
             this.$refs['dataForm'].validate((valid) => {

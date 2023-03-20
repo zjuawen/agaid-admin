@@ -44,6 +44,7 @@
                     <el-tag size="mini" :type="typeTagDict[scope.row.type]">{{transDict('exchange_goods_type', scope.row.type)}}</el-tag> {{scope.row.name}}
                 </template>
             </el-table-column>
+            <el-table-column prop="integral" align="center" width="100" label="兑换积分" />
             <el-table-column prop="number" align="center" width="100" label="库存" />
             <el-table-column prop="status" header-align="center" align="center" width="100" label="状态">
                 <template slot-scope="scope">

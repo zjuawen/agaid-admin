@@ -50,7 +50,7 @@
             <el-table-column prop="customer.nickname" header-align="center" align="center" width="120" label="昵称" />
             <el-table-column prop="customer.openid" header-align="center" align="center" width="260" label="openid" />
             <el-table-column prop="customer.name" header-align="center" align="center" width="120" label="姓名" />
-            <el-table-column prop="customer.phone" header-align="center" align="center" width="120" label="电话" />
+            <!-- <el-table-column prop="customer.phone_number" header-align="center" align="center" width="120" label="电话" /> -->
             <el-table-column prop="points" header-align="center" align="center" width="120" label="积分">
                 <template slot-scope="scope">
                     <span :class="scope.row.points<0?'color-danger':''">{{scope.row.points}}</span>
@@ -110,6 +110,9 @@ export default {
     },
     components: {},
     activated () {
+        if (this.$route.params && this.$route.params.nickname) {
+            this.$set(this.queryParams, 'nickname', this.$route.params.nickname)
+        }
         this.getDataList()
     },
     created () {
