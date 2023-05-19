@@ -32,7 +32,7 @@
             <el-table-column prop="email" header-align="center" align="center" label="邮箱" />
             <el-table-column prop="status" header-align="center" align="center" label="状态">
                 <template slot-scope="scope">
-                    <el-tag v-if="scope.row.blocked === 1" size="small" type="danger">禁用</el-tag>
+                    <el-tag v-if="scope.row.blocked" size="small" type="danger">禁用</el-tag>
                     <el-tag v-else size="small">正常</el-tag>
                 </template>
             </el-table-column>
