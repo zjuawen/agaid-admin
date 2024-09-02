@@ -10,10 +10,14 @@
                 <img v-if="dataForm.image" class="avatar w-60 wl-margin-right-xs box-round border-all" :src="attachmentPath+dataForm.image.id" />
                 <div class="flex-main">
                     <div class="text-bold text-h3">{{dataForm.name}}</div>
-                    <div class="text-h5 color-gray wl-margin-top-xs">电话：{{dataForm.phone||'-'}} · 服务区域：{{dataForm.area||'-'}}</div>
+                    <div class="text-h5 color-gray wl-margin-top-xs">电话：{{dataForm.phone||'-'}} · 职称：{{dataForm.jtitle||'-'}}</div>
+                    <div class="text-h5 color-gray wl-margin-top-xs">所在单位：{{dataForm.unit||'-'}}</div>
                 </div>
             </div>
-            <div class="wl-margin-top-sm">{{dataForm.description}}</div>
+            <div class="wl-margin-top-sm header">专长</div>
+            <div class="wl-margin-top-sm wl-padding-left-xs">{{dataForm.specialty||'无'}}</div>
+            <div class="wl-margin-top-sm header">简介</div>
+            <div class="wl-margin-top-sm wl-padding-left-xs">{{dataForm.description||'无'}}</div>
         </div>
     </el-dialog>
 </template>
@@ -58,5 +62,9 @@ export default {
 }
 </script>
 <style lang="scss" scoped>
-    
+    .header {
+        border-left:4px solid #3E8EF7;
+        padding-left: 6px;
+        font-weight: bold;
+    }
 </style>

@@ -23,7 +23,9 @@
                                 effect="dark"
                                 placement="right-start">
                                 <div slot="content">
-                                    <div>服务区域：{{dataForm.professor.area}}</div>
+                                    <div>职称：{{dataForm.professor.jtitle||'-'}}</div>
+                                    <div>专长：{{dataForm.professor.specialty||'-'}}</div>
+                                    <div>所在单位：{{dataForm.professor.unit||'-'}}</div>
                                     <div>专家介绍：{{dataForm.professor.description}}</div>
                                 </div>
                                 <el-tag size="mini" type="primary" effect="dark" class="wl-margin-left-xs">{{dataForm.professor.name}}</el-tag>

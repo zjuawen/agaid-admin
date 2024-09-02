@@ -1,7 +1,7 @@
 <template>
     <div class="mod-articles-new">
         <el-row :gutter="20">
-            <el-form :model="dataForm" :rules="dataRule" label-position="top" ref="dataForm" @keyup.enter.native="dataFormSubmit()">
+            <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()">
                 <el-col :span="16">
                     <el-card>
                         <div slot="header" class="clearfix">
@@ -13,11 +13,17 @@
                         <el-form-item label="联系电话" prop="phone">
                             <el-input v-model="dataForm.phone" placeholder="联系电话"></el-input>
                         </el-form-item>
-                        <el-form-item label="服务区域" prop="area">
-                            <el-input v-model="dataForm.area" placeholder="服务区域"></el-input>
+                        <el-form-item label="所在单位" prop="unit">
+                            <el-input v-model="dataForm.unit" placeholder="所在单位"></el-input>
                         </el-form-item>
-                        <el-form-item label="专家介绍" prop="description">
-                            <el-input v-model="dataForm.description" type="textarea" :rows="6" placeholder="专家介绍"></el-input>
+                        <el-form-item label="职称" prop="jtitle">
+                            <el-input v-model="dataForm.jtitle" placeholder="专家职称"></el-input>
+                        </el-form-item>
+                        <el-form-item label="专长" prop="specialty">
+                            <el-input v-model="dataForm.specialty" placeholder="专家专长"></el-input>
+                        </el-form-item>
+                        <el-form-item label="专家简介" prop="description">
+                            <el-input v-model="dataForm.description" type="textarea" :rows="6" placeholder="专家简介"></el-input>
                         </el-form-item>
                         <el-form-item label="排序" prop="sort">
                             <el-input v-model="dataForm.sort" placeholder="排序，从小到大，默认100"></el-input>

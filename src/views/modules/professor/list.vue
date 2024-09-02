@@ -60,7 +60,9 @@
                 </template>
             </el-table-column>
             <el-table-column prop="phone" align="center" width="140" label="联系电话" />
-            <el-table-column prop="area" align="center" width="240" label="服务区域" />
+            <el-table-column prop="unit" align="center" width="240" label="所在单位" :show-overflow-tooltip="true" />
+            <el-table-column prop="jtitle" align="center" width="240" label="职称" :show-overflow-tooltip="true" />
+            <el-table-column prop="specialty" align="center" width="240" label="专长" :show-overflow-tooltip="true" />
             <el-table-column prop="state" align="center" width="100" label="审核状态">
                 <template slot-scope="scope">
                     <el-tooltip v-if="scope.row.state==2" effect="dark" :content="scope.row.auth_content" placement="top-start">
