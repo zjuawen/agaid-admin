@@ -124,7 +124,7 @@ const urlConfig = {
   sys_users:                ['', '/users', methods.GET],
   sys_users_info:           ['', '/users/${0}', methods.GET],
   sys_users_save:           ['', '/sys-user/create', methods.POST],
-  sys_users_update:         ['', '/users/${0}', methods.PUT],
+  sys_users_update:         ['', '/users/${0}', methods.POST],
   sys_users_delete:         ['', '/users/${0}', methods.DELETE],
 
   tags_list:                ['', '/tags', methods.GET],

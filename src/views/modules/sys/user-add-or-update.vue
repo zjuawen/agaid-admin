@@ -268,9 +268,18 @@ export default {
                             } else {
                                 this.$message.error(data.msg)
                             }
+                        }).catch(error => {
+                            // 处理请求异常
+                            console.log(error)
+                            if (error.data && error.data.message && error.data.message[0].messages) {
+                                this.$message.error(error.data.message[0].messages[0].message)
+                            } else {
+                                this.$message.error('更新用户失败，请稍后重试')
+                            }
                         })
                     } else {
                         this.$http.request('sys_users_save', submitData, false, true).then(({data}) => {
+                            console.log(data)
                             if (data && data.user) {
                                 this.$message({
                                     message: '操作成功',
@@ -282,7 +291,19 @@ export default {
                                     }
                                 })
                             } else {
-                                this.$message.error(data.msg)
+                                // 处理后端返回的错误信息
+                                if (data && data[0] && data[0].message) {
+                                    this.$message.error(data[0].message)
+                                } else {
+                                    this.$message.error('创建用户失败')
+                                }
+                            }
+                        }).catch(error => {
+                            // 处理请求异常
+                            if (error.data && error.data.message) {
+                                this.$message.error(error.data.message[0].message)
+                            } else {
+                                this.$message.error('创建用户失败，请稍后重试')
                             }
                         })
                     }
